@@ -1,0 +1,159 @@
+// ---------- Şehir üreteci ----------
+// Aynı tohum (sayı) her bilgisayarda aynı şehri verir: odayı kuran yalnız tohumu yollar, herkes sokakları kendi ekranında kurar.
+// Sıra: ortaya meydan → çevresi rastgele caddelerle bölünür → her ada bir türe dönüşür → kaldırım, çizgi, süs → parça parça birleştirilir.
+const tohumlu=a=>()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+// Hızlı arama ızgarası: her hücre, en çok 4 m yakınındaki engelleri tutar. Şehir büyüdükçe çarpışma hesabı yavaşlamaz.
+const HC=8, izgara=new Map(), hucre=(x,z)=>(Math.floor(x/HC)+64)*128+Math.floor(z/HC)+64, kIzgara=new Map(), wIzgara=new Map();
+const yay_=(m,o,x0,x1,z0,z1)=>{ for(let i=Math.floor(x0/HC);i<=Math.floor(x1/HC);i++) for(let j=Math.floor(z0/HC);j<=Math.floor(z1/HC);j++){ const k=(i+64)*128+j+64; if(!m.has(k)) m.set(k,[]); m.get(k).push(o); } };
+const engelEkle=o=>yay_(izgara,o,o.x-o.hw-4,o.x+o.hw+4,o.z-o.hd-4,o.z+o.hd+4);
+{ const it=obstacles.push.bind(obstacles); obstacles.push=(...l)=>{ l.forEach(engelEkle); return it(...l); }; }
+const bosMu=(x,z,r)=>{ const l=izgara.get(hucre(x,z)); return !l||!l.some(o=>Math.abs(x-o.x)<o.hw+r&&Math.abs(z-o.z)<o.hd+r); };
+
+const WALK_H=.14, walks=[], walkY=(x,z)=>{ const l=wIzgara.get(hucre(x,z)); if(l) for(const w of l) if(x>w.x0&&x<w.x1&&z>w.z0&&z<w.z1) return WALK_H; return 0; };
+const onWalk=(x,z,r=0)=>{ const l=wIzgara.get(hucre(x,z)); return !!l&&l.some(w=>x>w.x0-r&&x<w.x1+r&&z>w.z0-r&&z<w.z1+r); };
+const PARKE=canvasTex(512,512,(g,W,H)=>{                         // 4 m'lik karo, taşlar birbirine kilitlenir
+  g.fillStyle="#5f5d5a"; g.fillRect(0,0,W,H);
+  const red=["#a8503f","#9c4838","#b25b48"], grey=["#a9a7a2","#9d9b97","#b4b2ac","#a3a19b"], k=[0,5,5,0,-5,-5,0];
+  for(let r=0;r<16;r++) for(let c=-1;c<9;c++){
+    const x=c*64+(r%2?32:0), y=r*32, cc=((c*2+(r%2))%16+16)%16, d=Math.abs(cc-8)/2+Math.abs(r-8)/2;       // kırmızı baklava deseni
+    g.fillStyle=pick(d>2.5&&d<4.1?red:grey); g.beginPath();
+    k.forEach((v,i)=>g.lineTo(x+2+i*10,y+2+v)); [...k].reverse().forEach((v,i)=>g.lineTo(x+62-i*10,y+30+v)); g.closePath(); g.fill(); }
+});
+const TACT=canvasTex(128,128,(g,W,H)=>{ g.fillStyle="#d9a91f"; g.fillRect(0,0,W,H); for(let y=16;y<H;y+=32){ g.fillStyle="#a87f10"; g.fillRect(6,y-5,W-12,14); g.fillStyle="#f3cb4d"; g.fillRect(6,y-8,W-12,11); } g.fillStyle="#a87f10"; g.fillRect(0,0,3,H); });
+const BORDUR=canvasTex(256,32,(g,W,H)=>{ g.fillStyle="#e8b51e"; g.fillRect(0,0,W/2,H); g.fillStyle="#26272a"; g.fillRect(W/2,0,W/2,H); for(let i=0;i<160;i++){ g.fillStyle=`rgba(150,148,142,${Math.random()*.5})`; g.fillRect(Math.random()*W,Math.random()*H,rnd(2,7),rnd(1,3)); } });
+for(const t of [PARKE,TACT,BORDUR]) t.wrapS=t.wrapT=THREE.RepeatWrapping;
+const yerMat=map=>new THREE.MeshStandardMaterial({map,roughness:.93}), parke=yerMat(PARKE), tact=yerMat(TACT), bordur=yerMat(BORDUR);
+const world=(m,u)=>{ const p=m.geometry.attributes.position, uv=m.geometry.attributes.uv; for(let i=0;i<p.count;i++) uv.setXY(i,...u(p.getX(i)+m.position.x,p.getZ(i)+m.position.z)); m.castShadow=false; return m; };
+const flat=(w,d,y,x,z,mt,u)=>world(mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),mt,x,y,z),u);
+const K_B=.3, dubaY=M(0xf0b81c), dubaS=M(0x232427), dubaG=new THREE.CylinderGeometry(.09,.1,.8,8), bantG=new THREE.CylinderGeometry(.1,.1,.16,8);
+const PAINT=new THREE.MeshStandardMaterial({color:0xe9e7df,roughness:.9});
+const ROGAR=new THREE.MeshStandardMaterial({roughness:.6,metalness:.4,map:canvasTex(128,128,(g,W,H)=>{ g.fillStyle="#3b3e43"; g.fillRect(0,0,W,H); g.strokeStyle="#6b7077"; g.lineWidth=5; for(const r of [58,40]){ g.beginPath(); g.arc(64,64,r,0,7); g.stroke(); } g.fillStyle="#7d828a"; for(let i=0;i<12;i++){ const a=i*Math.PI/6; g.beginPath(); g.arc(64+Math.cos(a)*49,64+Math.sin(a)*49,3.5,0,7); g.fill(); } g.font="bold 13px Arial"; g.textAlign="center"; g.fillText("MAHALLE",64,62); g.fillText("SU",64,80); })});
+// sides: yola bakan kenarlar; her binanın önü boydan boya kaldırım
+function walk(x0,x1,z0,z1,sides){
+  walks.push({x0,x1,z0,z1,sides}); const w=x1-x0, d=z1-z0, x=(x0+x1)/2, z=(z0+z1)/2;
+  flat(w-K_B,d-K_B,WALK_H+.005,x,z,parke,(a,b)=>[a/4,b/4]);
+  for(const s of sides){
+    const ax=s==="n"||s==="s", c=s==="n"?z0:s==="s"?z1:s==="w"?x0:x1, o=s==="n"||s==="w"?1:-1, len=ax?w:d-2*K_B;
+    world(mesh(ax?new THREE.BoxGeometry(len,WALK_H,K_B):new THREE.BoxGeometry(K_B,WALK_H,len),bordur,ax?x:c+o*K_B/2,WALK_H/2,ax?c+o*K_B/2:z),(a,b)=>[(ax?a:b)/2.4,.5]);
+    const L=len-2.6, t=c+o*1.15;                                 // görme engelliler için sarı şerit
+    flat(ax?L:.4,ax?.4:L,WALK_H+.012,ax?x:t,ax?t:z,tact,(a,b)=>ax?[a/.8,b/.4]:[b/.8,a/.4]);
+  }
+}
+function dubalar(){
+  walks.forEach(q=>q.sides.forEach(s=>{                        // kenarda dubalar: arabalar kaldırıma çıkmasın
+    const ax=s==="n"||s==="s", a0=(ax?q.x0:q.z0)+1.6, a1=(ax?q.x1:q.z1)-1.6, c=s==="n"?q.z0+.55:s==="s"?q.z1-.55:s==="w"?q.x0+.55:q.x1-.55, n=Math.max(1,Math.round((a1-a0)/9));
+    for(let k=0;k<=n;k++){ const a=a0+(a1-a0)*k/n, x=ax?a:c, z=ax?c:a; if(!bosMu(x,z,.5)||(wIzgara.get(hucre(x,z))||[]).some(o=>o!==q&&x>o.x0-.3&&x<o.x1+.3&&z>o.z0-.3&&z<o.z1+.3)) continue;
+      mesh(dubaG,dubaY,x,WALK_H+.4,z); nd(mesh(bantG,dubaS,x,WALK_H+.56,z)); }
+  }));
+}
+const cizgi=(x,z,w,d)=>{ if(onWalk(x,z,Math.max(w,d)/2+.1)||!bosMu(x,z,Math.max(w,d)/2)) return; nd(mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),PAINT,x,.02,z)); };
+
+const kamSon=new THREE.Vector3(1e9,0,0), kamKutu=[], meydanKutu=[];                                              // kameranın giremeyeceği kutular: duvar, balkon, cumba, tente, tabela
+function kamIsin(a,b,pay=.35){                                  // a'dan b'ye giderken ilk engele kadar olan oran (0-1)
+  const dx=b.x-a.x, dy=b.y-a.y, dz=b.z-a.z, L=Math.hypot(dx,dy,dz); if(L<1e-4) return 1; let en=1;
+  const l=kIzgara.get(hucre((a.x+b.x)/2,(a.z+b.z)/2)); if(l) for(const k of l){
+    if(Math.max(a.x,b.x)<k[0]-pay||Math.min(a.x,b.x)>k[3]+pay||Math.max(a.z,b.z)<k[2]-pay||Math.min(a.z,b.z)>k[5]+pay) continue;
+    const ic=m=>a.x>k[0]-m&&a.x<k[3]+m&&a.y>k[1]-m&&a.y<k[4]+m&&a.z>k[2]-m&&a.z<k[5]+m; if(ic(0)) continue; const m=ic(pay)?0:pay;
+    let t0=0,t1=1; for(const [o,d,lo,hi] of [[a.x,dx,k[0]-m,k[3]+m],[a.y,dy,k[1]-m,k[4]+m],[a.z,dz,k[2]-m,k[5]+m]]){ if(Math.abs(d)<1e-6){ if(o<lo||o>hi){ t0=2; break; } continue; } const p=(lo-o)/d, q=(hi-o)/d; t0=Math.max(t0,Math.min(p,q)); t1=Math.min(t1,Math.max(p,q)); }
+    if(t0<=t1&&t0<en) en=m?t0:Math.max(0,t0-.12/L);
+  }
+  return en;
+}
+// ---------- Yeni sokak eşyaları ----------
+const BOYA=[0x5b1f1a,0x23384f,0x6f6a5c,0x2f4433,0x8a8375,0x1c1d20].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.45,metalness:.35})), LASTIK=M(0x0d0d0e), TAS=new THREE.MeshStandardMaterial({color:0x8d8a82,roughness:.95}), TOPRAK=new THREE.MeshStandardMaterial({color:0x3a3226,roughness:1}), COPK=new THREE.MeshStandardMaterial({color:0x2c4a36,roughness:.7,metalness:.2}), SELVI=new THREE.MeshStandardMaterial({color:0x1b2c1c,roughness:1}), CAMK=new THREE.MeshStandardMaterial({color:0x101417,roughness:.15,metalness:.3});
+function araba(x,z,boyuna){                                      // köşeli, 80'lerden kalma park etmiş araba
+  if(!bosMu(x,z,2.4)) return; const g=new THREE.Group(); g.position.set(x,walkY(x,z),z); g.rotation.y=(boyuna?0:Math.PI/2)+(Math.random()<.5?Math.PI:0)+rnd(-.04,.04); kok.add(g); const b=pickR(BOYA);
+  mesh(new RoundedBoxGeometry(1.75,.62,4.2,2,.1),b,0,.68,0,g); const k=mesh(new THREE.CylinderGeometry(.98,1.2,.62,4,1).rotateY(Math.PI/4),CAMK,0,1.28,-.15,g); k.scale.set(.96,1,1.35); mesh(new THREE.BoxGeometry(1.34,.07,1.8),b,0,1.6,-.15,g);
+  for(const sx of [-1,1]) for(const sz of [-1.3,1.3]) nd(mesh(new THREE.CylinderGeometry(.32,.32,.2,12).rotateZ(Math.PI/2),LASTIK,sx*.8,.32,sz,g)); for(const sz of [-1,1]) nd(mesh(new THREE.BoxGeometry(1.8,.14,.12),SLAB,0,.5,sz*2.12,g)); for(const sx of [-1,1]) nd(mesh(new THREE.BoxGeometry(.34,.2,.04),SLAB,sx*.6,.78,2.1,g));
+  obstacles.push({x,z,hw:boyuna?.95:2.15,hd:boyuna?2.15:.95,h:1.5});
+}
+function cop(x,z){ if(!bosMu(x,z,1.5)) return; const g=new THREE.Group(); g.position.set(x,walkY(x,z),z); g.rotation.y=Math.floor(rnd(0,4))*Math.PI/2; kok.add(g); mesh(new THREE.BoxGeometry(1.5,1.05,1),COPK,0,.72,0,g); const k=mesh(new THREE.BoxGeometry(1.56,.07,1.06),COPK,0,1.3,-.12,g); k.rotation.x=-.28; for(const sx of [-.6,.6]) nd(mesh(new THREE.CylinderGeometry(.1,.1,.08,8).rotateZ(Math.PI/2),LASTIK,sx,.1,.35,g)); obstacles.push({x,z,hw:.8,hd:.8,h:1.3}); }
+function direk(x,z){ if(!bosMu(x,z,.9)) return; mesh(new THREE.CylinderGeometry(.07,.12,6.4,8),DEMIR,x,3.2,z); const a=pickR([0,1,2,3])*Math.PI/2, k=mesh(new THREE.BoxGeometry(.09,.09,1.5),DEMIR,x+Math.sin(a)*.7,6.35,z+Math.cos(a)*.7); k.rotation.y=a; mesh(new THREE.BoxGeometry(.34,.14,.6),SLAB,x+Math.sin(a)*1.35,6.28,z+Math.cos(a)*1.35).rotation.y=a; obstacles.push({x,z,hw:.12,hd:.12,h:6.4}); }
+function selvi(x,z){ const h=rnd(6,9); mesh(new THREE.CylinderGeometry(.14,.18,1.4,7),WOOD,x,.7,z); for(let i=0;i<3;i++) mesh(new THREE.ConeGeometry(1.05-i*.25,h*.5,8),SELVI,x+rnd(-.08,.08),1+h*(.2+i*.22),z); obstacles.push({x,z,hw:.3,hd:.3,h:h}); }
+function mezar(x,z){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.set(rnd(-.09,.09),rnd(-.15,.15),rnd(-.08,.08)); kok.add(g); const h=rnd(1,1.7); mesh(new THREE.BoxGeometry(.6,h,.14),TAS,0,h/2,-.9,g); mesh(new THREE.CylinderGeometry(.3,.3,.14,14).rotateX(Math.PI/2),TAS,0,h,-.9,g); if(Math.random()<.5) mesh(new THREE.SphereGeometry(.24,10,8),TAS,0,h+.42,-.9,g).scale.y=.8; mesh(new THREE.BoxGeometry(.85,.26,1.9),TAS,0,.13,.1,g); nd(mesh(new THREE.BoxGeometry(.62,.1,1.6),TOPRAK,0,.27,.1,g)); obstacles.push({x,z,hw:.45,hd:1,h:1.1}); }
+function ip(x,z,boyuna,u){ const g=new THREE.Group(), y=rnd(5.4,7.4); g.position.set(x,0,z); if(boyuna) g.rotation.y=Math.PI/2; kok.add(g); nd(mesh(new THREE.CylinderGeometry(.02,.02,u,5).rotateZ(Math.PI/2),ROPE,0,y,0,g)); laundry(g,-u/2+.8,u/2-.8,y,0); }
+
+// ---------- Adalar ----------
+const K_W=2.3;                                                   // bina önü kaldırım payı
+const KENAR=["n","s","w","e"], en_=r=>r.x1-r.x0, boy_=r=>r.z1-r.z0, ort=r=>[(r.x0+r.x1)/2,(r.z0+r.z1)/2];
+function bitisik(r){                                             // tek ya da sırt sırta iki dizi bina; iki dizinin arası dar sokak
+  const ax=en_(r)>=boy_(r)?"x":"z", kisa=Math.min(en_(r),boy_(r)), [a0,a1,c0,c1]=ax==="x"?[r.x0,r.x1,r.z0,r.z1]:[r.z0,r.z1,r.x0,r.x1], bosluk=Math.random()<.75;
+  const serit=(b0,b1)=>{ row(ax,a0+K_W,a1-K_W,(b0+b1)/2,b1-b0-2*K_W,[1,-1],bosluk); ax==="x"?walk(a0,a1,b0,b1,KENAR):walk(b0,b1,a0,a1,KENAR); };
+  if(kisa<22.5) serit(c0,c1); else { const ara=rnd(3.6,5.2), d=(kisa-ara)/2; serit(c0,c0+d); serit(c1-d,c1); const m=(c0+c1)/2; for(let a=a0+6;a<a1-4;a+=rnd(5,9)) if(Math.random()<.75) ax==="x"?ip(a,m,true,ara+2*K_W-.1):ip(m,a,false,ara+2*K_W-.1); if(Math.random()<.6) ax==="x"?cop(rnd(a0+4,a1-4),m):cop(m,rnd(a0+4,a1-4)); }
+}
+function avlu(r){                                                // çevresi bina, ortası avlu; iki ya da üç geçitten girilir
+  const D_=7, g=5.6, kap=rnd(-.2,.2), [mx,mz]=ort(r), gx=mx+kap*en_(r), gz=mz-kap*boy_(r), uc=Math.random()<.5;
+  const x0=r.x0+K_W, x1=r.x1-K_W, z0=r.z0+K_W, z1=r.z1-K_W; walk(r.x0,r.x1,r.z0,r.z1,KENAR);
+  row("x",x0,gx-g/2,z0+D_/2,D_,[1,-1]); row("x",gx+g/2,x1,z0+D_/2,D_,[1,-1]); row("x",x0,gx-g/2,z1-D_/2,D_,[1,-1]); row("x",gx+g/2,x1,z1-D_/2,D_,[1,-1]);
+  const y0=z0+D_, y1=z1-D_; if(uc){ row("z",y0,gz-g/2,x0+D_/2,D_,[1,-1]); row("z",gz+g/2,y1,x0+D_/2,D_,[1,-1]); } else row("z",y0,y1,x0+D_/2,D_,[1,-1]); row("z",y0,y1,x1-D_/2,D_,[1,-1]);
+  const ix=x1-D_-(x0+D_), iz=y1-y0; if(Math.min(ix,iz)>11){ Math.random()<.5?kazan(mx,mz):Math.random()<.5?palm(mx,mz):dönerStand(mx,mz); if(Math.random()<.6) cop(x0+D_+1.6,y0+1.6); if(iz>14&&Math.random()<.7) ip(mx,y0+3,false,ix-.1); }
+}
+function meydan(r,orta){                                         // açık alan; ortadakinin içi oyuncular için boş bırakılır
+  const [x,z]=ort(r), w=en_(r)/2, d=boy_(r)/2;
+  if(!orta){ Math.random()<.6?kazan(x,z):dönerStand(x,z); lanternLine([x-w+1,z-d*.5],[x+w-1,z-d*.5]); if(d>9) lanternLine([x-w+1,z+d*.55],[x+w-1,z+d*.55]); }
+  for(const sx of [-1,1]) for(const sz of [-1,1]){ const X=x+sx*(w-2.5), Z=z+sz*(d-2.5); if(Math.random()<.6) palm(X,Z); else direk(X,Z); obstacles.push({x:X,z:Z,hw:.35,hd:.35,h:7}); }
+  for(const s of [-1,1]) if(bosMu(x+s*(w-1),z,2.4)) menuBoard(x+s*(w-1),z,-s*Math.PI/2,4.2,3.15,1.6,true),obstacles.push({x:x+s*(w-1),z,hw:.25,hd:2.1,h:4.6});
+}
+function pazar(r){ const ax=en_(r)>=boy_(r); let i=0; for(let x=r.x0+4;x<r.x1-3.5;x+=ax?7.5:8) for(let z=r.z0+4;z<r.z1-3;z+=6.5){ if(++i%5===0&&Math.random()<.6) kazan(x,z); else if(Math.random()<.82) dönerStand(x+rnd(-.6,.6),z); } lanternLine([r.x0+1,r.z0+1],[r.x1-1,r.z1-1]); lanternLine([r.x1-1,r.z0+1],[r.x0+1,r.z1-1]); }
+function mezarlik(r){                                            // alçak taş duvar, iki kapı, eğri taşlar, selviler
+  nd(mesh(new THREE.PlaneGeometry(en_(r)-.6,boy_(r)-.6).rotateX(-Math.PI/2),TOPRAK,(r.x0+r.x1)/2,.03,(r.z0+r.z1)/2)); const [mx,mz]=ort(r), g=2.6;
+  const duvar=(x0,x1,z0,z1)=>{ const w=Math.max(.4,x1-x0), d=Math.max(.4,z1-z0), x=(x0+x1)/2, z=(z0+z1)/2; mesh(new THREE.BoxGeometry(w,1.5,d),TAS,x,.75,z); nd(mesh(new THREE.BoxGeometry(w+.16,.14,d+.16),SLAB,x,1.55,z)); obstacles.push({x,z,hw:w/2,hd:d/2,h:1.6}); };
+  for(const z of [r.z0+.5,r.z1-.5]){ duvar(r.x0+.5,mx-g,z,z); duvar(mx+g,r.x1-.5,z,z); } for(const x of [r.x0+.5,r.x1-.5]){ duvar(x,x,r.z0+.5,mz-g); duvar(x,x,mz+g,r.z1-.5); }
+  for(let x=r.x0+3;x<r.x1-2.5;x+=5) for(let z=r.z0+3.4;z<r.z1-3;z+=5.6) if(Math.abs(x-mx)>2.2&&Math.abs(z-mz)>2.4){ const u=Math.random(); if(u<.66) mezar(x+rnd(-.3,.3),z+rnd(-.3,.3)); else if(u<.82) selvi(x,z); }
+}
+function otopark(r){ const ax=en_(r)>=boy_(r); for(let a=(ax?r.x0:r.z0)+3;a<(ax?r.x1:r.z1)-2;a+=3.4) for(const s of [0,1]){ if(Math.random()<.62) ax?araba(a,s?r.z1-3.2:r.z0+3.2,true):araba(s?r.x1-3.2:r.x0+3.2,a,false); } const [x,z]=ort(r); direk(x,z); cop(r.x0+1.4,r.z1-1.4); }
+function adaKur(r,kalan){
+  const w=en_(r), d=boy_(r), kisa=Math.min(w,d); if(kisa<11.4){ return Math.random()<.5?otopark(r):pazar(r); }
+  if(!kalan.cami&&w>26&&d>24){ kalan.cami=true; const [x,z]=ort(r); walk(x-11.4,x+11.4,z-11,z+8.8,KENAR); cami(x,z-2); for(const s of [-1,1]) if(w>32) selvi(x+s*(w/2-1.8),z+d/2-2.5); return; }
+  if(kisa>15&&kalan.mezar<2&&Math.random()<.22){ kalan.mezar++; return mezarlik(r); }
+  const u=Math.random(); if(kisa>25&&u<.5) return avlu(r); if(u>.93&&kalan.pazar++<2) return pazar(r); if(u>.88&&kalan.oto++<2) return otopark(r); if(u>.84&&kisa>16) return meydan(r); return bitisik(r);
+}
+// Bölge, eni yetene kadar rastgele yerinden caddeyle ikiye ayrılır; derinlere indikçe sokaklar daralır
+function bol(r,derin,adalar,yollar){
+  const w=en_(r), d=boy_(r), uzun=Math.max(w,d), kes=derin<1?1:uzun>46?1:uzun>30?.7:0; if(Math.random()>=kes||uzun<28){ adalar.push(r); return; }
+  const ax=w>d*1.15||d<=w*1.15&&Math.random()<.5, gen=[rnd(8,9),rnd(6.6,8.2),rnd(3.4,5),rnd(2,3.2)][Math.min(3,derin)], lo=(ax?r.x0:r.z0), hi=(ax?r.x1:r.z1), c=lo+(hi-lo)*rnd(.36,.64), a=c-gen/2, b=c+gen/2;
+  if(a-lo<12||hi-b<12){ adalar.push(r); return; } yollar.push(ax?{ax:"z",c,gen,a0:r.z0,a1:r.z1}:{ax:"x",c,gen,a0:r.x0,a1:r.x1});
+  bol(ax?{...r,x1:a}:{...r,z1:a},derin+1,adalar,yollar); bol(ax?{...r,x0:b}:{...r,z0:b},derin+1,adalar,yollar);
+}
+const SEHIR={g:null,tohum:null,boy:0,ad:"",x:0,z:0,parca:[]};      // x,z: meydandaki başlangıç noktası
+const AD1=["Kuyulu","Eski","Kara","Yedi","Kör","Issız","Küllü","Çatal","Sağır","Dikenli"], AD2=["Hamam","Çeşme","Değirmen","Mezarlık","Fırın","Konak","Çınar","Kuyu","Kervan","Tabakhane"];
+function sehirKur(tohum,boy){
+  if(SEHIR.tohum===tohum&&SEHIR.boy===boy) return; const t0=performance.now(), eski=Math.random; sehirYik(); Math.random=tohumlu(tohum); ARENA=boy;
+  const g=SEHIR.g=new THREE.Group(); scene.add(g); kok=g; Object.assign(SEHIR,{tohum,boy}); let a1=pickR(AD1), a2=pickR(AD2); if(a1.startsWith("Kuyu")&&a2==="Kuyu") a2="Çınar"; SEHIR.ad=`${a1} ${a2} Mahallesi`;
+  const A=boy, ic=A-8, K0=ic-2.8;                                 // dış halka: kesintisiz bina duvarı ve önünde kaldırım
+  row("x",-A,A,-(A-4),8,[1],false,2,4); row("x",-A,A,A-4,8,[-1]); row("z",-ic,ic,-(A-4),8,[1]); row("z",-ic,ic,A-4,8,[-1]);
+  walk(-ic,ic,-ic,-K0,["s"]); walk(-ic,ic,K0,ic,["n"]); walk(-ic,-K0,-K0,K0,["e"]); walk(K0,ic,-K0,K0,["w"]);
+  const cev=5.5, L=K0-cev, mx=rnd(-L*.22,L*.22), mz=rnd(-L*.22,L*.22), M_={x0:mx-13,x1:mx+13,z0:mz-16,z1:mz+16}, s=3.6, adalar=[], yollar=[];
+  // meydanın çevresindeki dört bölge fırıldak gibi dizilir: caddeler meydanda kırılır, düz bakınca şehrin öbür ucu görünmez
+  const X0=M_.x0-s, X1=M_.x1+s, Z0=M_.z0-s, Z1=M_.z1+s;
+  for(const r of [{x0:-L,x1:X1-s,z0:-L,z1:Z0-s},{x0:X1+s,x1:L,z0:-L,z1:Z1-s},{x0:X0+s,x1:L,z0:Z1+s,z1:L},{x0:-L,x1:X0-s,z0:Z0+s,z1:L}]) bol(r,1,adalar,yollar);
+  yollar.push({ax:"x",c:Z0,gen:7.2,a0:-L,a1:X1},{ax:"z",c:X1,gen:7.2,a0:-L,a1:Z1},{ax:"x",c:Z1,gen:7.2,a0:X0,a1:L},{ax:"z",c:X0,gen:7.2,a0:Z0,a1:L}); for(const q of [-1,1]) yollar.push({ax:"x",c:q*(L+cev/2),gen:cev,a0:-L,a1:L},{ax:"z",c:q*(L+cev/2),gen:cev,a0:-L,a1:L});
+  SEHIR.x=mx; SEHIR.z=mz-1; meydan(M_,true); adalar.sort((a,b)=>en_(b)*boy_(b)-en_(a)*boy_(a)); const kalan={cami:false,mezar:0,pazar:0,oto:0}; adalar.forEach(r=>adaKur(r,kalan));
+  walks.forEach(w=>yay_(wIzgara,w,w.x0-5,w.x1+5,w.z0-5,w.z1+5)); dubalar();
+  for(const y of yollar){ const x=y.ax==="x", P=(a,c,u,v)=>x?cizgi(a,c,u,v):cizgi(c,a,v,u);
+    if(y.gen>6) for(let a=y.a0+3;a<y.a1-3;a+=4) P(a,y.c,2,.16); if(y.gen>7) for(const a of [y.a0+5,y.a1-5]) for(let k=-3;k<=3;k++) P(a,y.c+k*.95,3.2,.5);
+    for(let a=y.a0+rnd(6,20);a<y.a1-5;a+=rnd(14,30)){ const c=y.c+(Math.random()<.5?-1:1)*(y.gen/2-1.25), u=Math.random(); if(y.gen>6.6&&u<.5) x?araba(a,c,false):araba(c,a,true); else if(y.gen>4.5&&u<.7) x?cop(a,c):cop(c,a); else if(u<.95) x?direk(a,y.c+(c>y.c?1:-1)*(y.gen/2-.3)):direk(y.c+(c>y.c?1:-1)*(y.gen/2-.3),a); }
+    const a=rnd(y.a0+4,y.a1-4), X=x?a:y.c+.8, Z=x?y.c+.8:a; if(!onWalk(X,Z,.8)&&bosMu(X,Z,.8)) nd(mesh(new THREE.CircleGeometry(.62,20).rotateX(-Math.PI/2),ROGAR,X,.025,Z)); }
+  SEHIR.adalar=adalar; birlestir(g); kok=scene; navFree=null; solgunlas(); Math.random=eski; SEHIR.ms=performance.now()-t0;
+}
+function sehirYik(){
+  const g=SEHIR.g; if(g){ scene.remove(g); g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material&&o.material.userData.gecici){ if(o.material.map&&o.material.userData.kopya) o.material.map.dispose(); o.material.dispose(); } }); }
+  for(const l of [obstacles,walks,streetSigns,spits,kazanlar,kamKutu,meydanKutu,SEHIR.parca]) l.length=0; izgara.clear(); kIzgara.clear(); wIzgara.clear(); SEHIR.g=null;
+}
+// Binlerce küçük parça, 40 metrelik karolar hâlinde birleşir: hem az çizim çağrısı, hem de sisin ardındaki karolar hiç çizilmez
+const KARO=40;
+function birlestir(g){
+  g.updateMatrixWorld(true); const kb=new THREE.Box3(), tab=new Set(streetSigns.map(x=>x.m));
+  g.traverse(o=>{ if(!o.isMesh||o.material===LEAF||o.material===ROPE||CLOTH_M.includes(o.material)||o.material.transparent&&!tab.has(o)) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); kb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); const a=kb.min, b=kb.max, x=b.x-a.x, y=b.y-a.y, z=b.z-a.z;
+    if(b.y<.7||Math.max(x,y,z)<.8||Math.min(x,z)>30||Math.max(x,z)<.35) return; const yapi=(izgara.get(hucre((a.x+b.x)/2,(a.z+b.z)/2))||[]).some(q=>q.h>5&&q.hw>1.2&&q.hd>1.2&&b.x>q.x-q.hw-.3&&a.x<q.x+q.hw+.3&&b.z>q.z-q.hd-.3&&a.z<q.z+q.hd+.3&&a.x>q.x-q.hw-1.8&&b.x<q.x+q.hw+1.8&&a.z>q.z-q.hd-1.8&&b.z<q.z+q.hd+1.8);
+    const k=[a.x,a.y,a.z,b.x,b.y,b.z]; if(yapi){ kamKutu.push(k); yay_(kIzgara,k,a.x-9,b.x+9,a.z-9,b.z+9); } else meydanKutu.push(k); });
+  const ayri=new Set(spits), gr=new Map();
+  g.traverse(o=>{ if(!o.isMesh||ayri.has(o)||o.material.transparent) return; const m=o.material, e=o.matrixWorld.elements, kx=Math.floor(e[12]/KARO), kz=Math.floor(e[14]/KARO);
+    const key=[kx,kz,m.type,m.map?m.map.source.uuid:"",m.roughness,m.metalness,m.emissive?m.emissive.getHex():"",m.emissiveIntensity,m.side,m.flatShading,m.toneMapped,o.castShadow].join("|"); if(!gr.has(key)) gr.set(key,[]); gr.get(key).push(o); });
+  const mats=new Map();
+  for(const [key,l] of gr){ const mk=key.split("|").slice(2).join("|"); let mat=mats.get(mk); if(!mat){ mat=l[0].material.clone(); mat.userData={gecici:true,kopya:!!mat.map}; mat.color.set(0xffffff); mat.vertexColors=true; if(mat.map){ mat.map=mat.map.clone(); mat.map.repeat.set(1,1); mat.map.needsUpdate=true; } mats.set(mk,mat); }
+    const geo=mergeGeometries(l.map(o=>bakedGeo(o,o.matrixWorld))), m=new THREE.Mesh(geo,mat); m.castShadow=l[0].castShadow; m.receiveShadow=true; geo.computeBoundingSphere(); g.add(m); SEHIR.parca.push(m); l.forEach(o=>{ o.removeFromParent(); o.geometry.dispose(); }); }
+  for(const o of [...g.children]) if(o.isGroup&&!o.children.length) g.remove(o); g.traverse(o=>{ o.updateMatrix(); if(!ayri.has(o)) o.matrixAutoUpdate=false; });
+}
+const _ks=new THREE.Vector3(); let karoT=0;
+function karoAyikla(dt){ karoT-=dt; if(karoT>0) return; karoT=.2; const u=scene.fog.far+8; for(const m of SEHIR.parca){ const b=m.geometry.boundingSphere; m.visible=_ks.copy(b.center).sub(camera.position).length()<b.radius+u; } }
