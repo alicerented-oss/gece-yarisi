@@ -1,9 +1,9 @@
 // ---------- Durum ----------
 const el=id=>document.getElementById(id);
 const put=(id,h)=>{ const e=el(id); if(e._h!==h){ e._h=h; e.textContent=h; } };
-const SURUM=1, AZAMI=6;
-// state: yalnız bu ekrandaki oyuncuya ait bilgiler. Ortak bilgiler (kim nerede, kaç malzeme bulundu) ev sahibinden gelir.
-const state={korku:true,running:false,paused:false,time:0,yakala:0,kurtul:0,buldu:0,kacis:false,kacT:0,gerilim:0,fener:true,kosuyor:false,stamina:100,tired:false,vy:0,onGround:true,camDist:9,kamO:1,yavas:0,adim:0,sens:1,agaAdim:0,fisilti:6};
+const SURUM=2, AZAMI=6;
+// state: yalnız bu ekrandaki oyuncuya ait bilgiler. Ortak bilgiler (kim nerede, kaç düş parçası bulundu) ev sahibinden gelir.
+const state={korku:true,running:false,paused:false,time:0,yakala:0,kurtul:0,buldu:0,kacis:false,kacT:0,gerilim:0,fener:true,kosuyor:false,stamina:100,tired:false,vy:0,onGround:true,camDist:9,kamO:1,yavas:0,adim:0,sens:1,sak:-1,nefes:100,pil:100,kok:0,yara:0,golge:0,agaAdim:0,fisilti:6};
 const player=new THREE.Object3D();                              // kameranın bağlı olduğu nokta: ben ya da izlediğim kişi
 const golem={g:new THREE.Group(),alive:false,mode:"patrol",stun:0,t:0}; scene.add(golem.g); golem.g.visible=false;
 const npcs=[], particles=[];

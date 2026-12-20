@@ -6,7 +6,8 @@ function yay(m){ for(const c of AG.conn.values()) if(c.open) try{ c.send(m); }ca
 const bildir=m=>{ if(AG.ev) isle(ben,m); else if(AG.bag&&AG.bag.open) try{ AG.bag.send(m); }catch(_){} };   // oyuncudan hakeme
 function agKapat(){ const p=AG.peer; AG.peer=null; AG.bag=null; AG.conn.clear(); AG.ev=false; AG.kod=""; S=null; ben=null; if(p) p.destroy(); }
 function baglantiKes(id){ const c=AG.conn.get(id); AG.conn.delete(id); if(c) try{ c.close(); }catch(_){} oyuncuCikar(id); }
-function tekBasina(ad){ agKapat(); AG.ev=true; ben="ev"; S=S_yeni(); S.agaSec="bot"; oyuncuEkle(ben,ad); evBasla(); }
+function tekOda(ad){ agKapat(); AG.ev=true; ben="ev"; S=S_yeni(); S.agaSec="bot"; oyuncuEkle(ben,ad); }
+function tekBasina(ad){ tekOda(ad); evBasla(); }
 const agHata=e=>({"browser-incompatible":"Bu tarayıcı çok oyunculu bağlantıyı desteklemiyor","peer-unavailable":"Bu kodla açık bir oda yok","network":"Eşleştirme sunucusuna ulaşılamadı, internetini kontrol et","server-error":"Eşleştirme sunucusu yanıt vermiyor","socket-error":"Eşleştirme sunucusuna ulaşılamadı","webrtc":"Doğrudan bağlantı kurulamadı, başka bir ağ dene"})[e&&e.type]||"Bağlantı kurulamadı";
 function odaKur(ad,hazir,hata,deneme=0){
   if(!window.Peer) return hata("Bağlantı kitaplığı yüklenemedi, sayfayı yenile"); agKapat();

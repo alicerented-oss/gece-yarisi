@@ -61,9 +61,12 @@ const SES={                                                       // t: başlang
   inilti:(t,v,o)=>{ const K=AU.kor; if(!K) return; const q=AU.ctx.createBufferSource(), g=AU.ctx.createGain(), z=.45+Math.random()*.35; q.buffer=K.kukreme; q.playbackRate.value=z; g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.5*v,t+.25); g.gain.exponentialRampToValueAtTime(.0001,t+1.5); q.connect(g).connect(o||AU.sfx); q.start(t,.3+Math.random()*.4,1.2); },
   kurtulus:(t,v)=>{ const K=AU.kor, r=K?K.rev:AU.sfx; if(K) K.out.gain.setValueAtTime(.8,t); for(const [i,f] of [146.8,220,293.7,370,440,587.3].entries()) tone(f,f,t+i*.09,4.2,"sine",.2,r,.8); for(const f of [293.7,370,440]) tone(f,f*1.002,t,3.2,"triangle",.1,AU.sfx,.6); },
   camscare:(t,v)=>{ const c=AU.ctx, K=AU.kor||korkuKur(c); K.out.gain.cancelScheduledValues(t); K.out.gain.setValueAtTime(0,t); kukre(t,1,opt.sfx); },
+  korkTam:(t,v)=>{ kukre(t,1.12,.7*opt.sfx,.7); tone(95,38,t,.6,"sine",.6*v,AU.sfx,.003); },
+  korkAz:(t,v)=>{ kukre(t,1.4,.24*opt.sfx,.35); hiss(900,250,t,.2,"lowpass",1,.35*v); },
   agit:(t,v)=>{ const K=AU.kor, o=AU.sfx, r=K?K.rev:o; if(K) K.out.gain.setValueAtTime(.7,t);
     for(const [i,f] of [98,92.5,87.3,77.8].entries()) for(const k of [1,1.4983,2.1189,3]) tone(f*k,f*k*.985,t+i*1.9,2.5,"sawtooth",.11/Math.sqrt(k),K?K.lp:o,.35);
     for(let i=0;i<4;i++) tone(82,36,t+i*1.9,1.1,"sine",.6,o,.004); [12,11,8,7,4,1,1].forEach((n,i)=>{ const f=587*Math.pow(2,n/12)*(1-i*.006), at=t+1+i*.62+i*i*.05; tone(f,f*.98,at,1.8,"sine",.26,r,.003); tone(f,f*.98,at,1,"sine",.09,o,.003); }); },
+  motor:(t,v,o)=>{ tone(58,52,t,.3,"sawtooth",.22*v,o,.02); hiss(240,180,t,.3,"lowpass",1,.4*v,o,.02); },
   kalp:(t,v)=>{ tone(62,40,t,.16,"sine",.8*v); tone(54,36,t+.19,.18,"sine",.55*v); },
   havai:(t,v)=>{ tone(500,1500,t,.3,"sine",.06*v); hiss(3000,500,t+.3,.7,"bandpass",.6,.35*v); },
   dolum:(t,v)=>{ tone(180+Math.random()*120,420+Math.random()*160,t,.09,"sine",.12*v); }, tik:(t,v)=>{ tek(t,.35*v,AU.sfx); },

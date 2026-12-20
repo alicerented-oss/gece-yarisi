@@ -67,8 +67,14 @@ function araba(x,z,boyuna){                                      // köşeli, 80
   for(const sx of [-1,1]) for(const sz of [-1.3,1.3]) nd(mesh(new THREE.CylinderGeometry(.32,.32,.2,12).rotateZ(Math.PI/2),LASTIK,sx*.8,.32,sz,g)); for(const sz of [-1,1]) nd(mesh(new THREE.BoxGeometry(1.8,.14,.12),SLAB,0,.5,sz*2.12,g)); for(const sx of [-1,1]) nd(mesh(new THREE.BoxGeometry(.34,.2,.04),SLAB,sx*.6,.78,2.1,g));
   obstacles.push({x,z,hw:boyuna?.95:2.15,hd:boyuna?2.15:.95,h:1.5});
 }
-function cop(x,z){ if(!bosMu(x,z,1.5)) return; const g=new THREE.Group(); g.position.set(x,walkY(x,z),z); g.rotation.y=Math.floor(rnd(0,4))*Math.PI/2; kok.add(g); mesh(new THREE.BoxGeometry(1.5,1.05,1),COPK,0,.72,0,g); const k=mesh(new THREE.BoxGeometry(1.56,.07,1.06),COPK,0,1.3,-.12,g); k.rotation.x=-.28; for(const sx of [-.6,.6]) nd(mesh(new THREE.CylinderGeometry(.1,.1,.08,8).rotateZ(Math.PI/2),LASTIK,sx,.1,.35,g)); obstacles.push({x,z,hw:.8,hd:.8,h:1.3}); }
-function direk(x,z){ if(!bosMu(x,z,.9)) return; mesh(new THREE.CylinderGeometry(.07,.12,6.4,8),DEMIR,x,3.2,z); const a=pickR([0,1,2,3])*Math.PI/2, k=mesh(new THREE.BoxGeometry(.09,.09,1.5),DEMIR,x+Math.sin(a)*.7,6.35,z+Math.cos(a)*.7); k.rotation.y=a; mesh(new THREE.BoxGeometry(.34,.14,.6),SLAB,x+Math.sin(a)*1.35,6.28,z+Math.cos(a)*1.35).rotation.y=a; obstacles.push({x,z,hw:.12,hd:.12,h:6.4}); }
+function cop(x,z){ if(!bosMu(x,z,1.5)) return; const g=new THREE.Group(); g.position.set(x,walkY(x,z),z); g.rotation.y=Math.floor(rnd(0,4))*Math.PI/2; kok.add(g); mesh(new THREE.BoxGeometry(1.5,1.05,1),COPK,0,.72,0,g); const k=mesh(new THREE.BoxGeometry(1.56,.07,1.06),COPK,0,1.3,-.12,g); k.rotation.x=-.28; for(const sx of [-.6,.6]) nd(mesh(new THREE.CylinderGeometry(.1,.1,.08,8).rotateZ(Math.PI/2),LASTIK,sx,.1,.35,g)); obstacles.push({x,z,hw:.8,hd:.8,h:1.3}); SEHIR.sakla.push({x,z,tur:0}); }
+function direk(x,z){ if(!bosMu(x,z,.9)) return; mesh(new THREE.CylinderGeometry(.07,.12,6.4,8),DEMIR,x,3.2,z); const a=pickR([0,1,2,3])*Math.PI/2, k=mesh(new THREE.BoxGeometry(.09,.09,1.5),DEMIR,x+Math.sin(a)*.7,6.35,z+Math.cos(a)*.7); k.rotation.y=a; mesh(new THREE.BoxGeometry(.34,.14,.6),SLAB,x+Math.sin(a)*1.35,6.28,z+Math.cos(a)*1.35).rotation.y=a; obstacles.push({x,z,hw:.12,hd:.12,h:6.4}); SEHIR.lamba.push({x:x+Math.sin(a)*1.35,z:z+Math.cos(a)*1.35}); }
+function jenerator(x,z){                                         // paslı jeneratör; çalışınca çevredeki sokak lambaları yanar
+  const g=new THREE.Group(), y=walkY(x,z); g.position.set(x,y,z); kok.add(g); const gv=new THREE.MeshStandardMaterial({color:0x7a5a1e,roughness:.7}); mesh(new THREE.BoxGeometry(1.5,.8,.9),gv,0,.62,0,g); mesh(new THREE.BoxGeometry(1.3,.16,.7),DEMIR,0,1.1,0,g); mesh(new THREE.CylinderGeometry(.22,.22,.5,12).rotateZ(Math.PI/2),SLAB,.35,1.3,0,g); mesh(new THREE.CylinderGeometry(.05,.05,.8,8),DEMIR,-.55,1.5,.2,g);
+  for(const a of [-1,1]) for(const b of [-1,1]) mesh(new THREE.BoxGeometry(.06,1.3,.06),DEMIR,a*.8,.68,b*.48,g); for(const b of [-1,1]) mesh(new THREE.BoxGeometry(1.66,.06,.06),DEMIR,0,1.32,b*.48,g); for(let i=0;i<5;i++) nd(mesh(new THREE.BoxGeometry(.6,.04,.02),DEMIR,-.3,.4+i*.1,.46,g)); obstacles.push({x,z,hw:.85,hd:.55,h:1.5+y}); SEHIR.jen.push({x,z});
+}
+const DOLAP=new THREE.MeshStandardMaterial({color:0x4a3322,roughness:.75}), DOLAP_K=new THREE.MeshStandardMaterial({color:0x38261a,roughness:.8});
+function dolap(x,z,a){ if(!bosMu(x,z,1)) return; const g=new THREE.Group(); g.position.set(x,walkY(x,z),z); g.rotation.y=a; kok.add(g); mesh(new THREE.BoxGeometry(1.7,3.5,1.05),DOLAP,0,1.85,0,g); mesh(new THREE.BoxGeometry(1.9,.16,1.2),DOLAP_K,0,3.66,0,g); mesh(new THREE.BoxGeometry(1.8,.2,1.12),DOLAP_K,0,.1,0,g); for(const s of [-1,1]){ mesh(new THREE.BoxGeometry(.74,3,.06),DOLAP_K,s*.41,1.85,.55,g); mesh(new THREE.SphereGeometry(.05,8,6),SLAB,s*.09,1.8,.61,g); for(let i=0;i<5;i++) nd(mesh(new THREE.BoxGeometry(.5,.035,.02),M(0x0a0806),s*.41,2.6+i*.12,.59,g)); } const y=Math.abs(Math.sin(a))>.5; obstacles.push({x,z,hw:y?.55:.9,hd:y?.9:.55,h:3.7}); SEHIR.sakla.push({x,z,tur:1}); }
 function selvi(x,z){ const h=rnd(6,9); mesh(new THREE.CylinderGeometry(.14,.18,1.4,7),WOOD,x,.7,z); for(let i=0;i<3;i++) mesh(new THREE.ConeGeometry(1.05-i*.25,h*.5,8),SELVI,x+rnd(-.08,.08),1+h*(.2+i*.22),z); obstacles.push({x,z,hw:.3,hd:.3,h:h}); }
 function mezar(x,z){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.set(rnd(-.09,.09),rnd(-.15,.15),rnd(-.08,.08)); kok.add(g); const h=rnd(1,1.7); mesh(new THREE.BoxGeometry(.6,h,.14),TAS,0,h/2,-.9,g); mesh(new THREE.CylinderGeometry(.3,.3,.14,14).rotateX(Math.PI/2),TAS,0,h,-.9,g); if(Math.random()<.5) mesh(new THREE.SphereGeometry(.24,10,8),TAS,0,h+.42,-.9,g).scale.y=.8; mesh(new THREE.BoxGeometry(.85,.26,1.9),TAS,0,.13,.1,g); nd(mesh(new THREE.BoxGeometry(.62,.1,1.6),TOPRAK,0,.27,.1,g)); obstacles.push({x,z,hw:.45,hd:1,h:1.1}); }
 function ip(x,z,boyuna,u){ const g=new THREE.Group(), y=rnd(5.4,7.4); g.position.set(x,0,z); if(boyuna) g.rotation.y=Math.PI/2; kok.add(g); nd(mesh(new THREE.CylinderGeometry(.02,.02,u,5).rotateZ(Math.PI/2),ROPE,0,y,0,g)); laundry(g,-u/2+.8,u/2-.8,y,0); }
@@ -86,15 +92,15 @@ function avlu(r){                                                // çevresi bin
   const x0=r.x0+K_W, x1=r.x1-K_W, z0=r.z0+K_W, z1=r.z1-K_W; walk(r.x0,r.x1,r.z0,r.z1,KENAR);
   row("x",x0,gx-g/2,z0+D_/2,D_,[1,-1]); row("x",gx+g/2,x1,z0+D_/2,D_,[1,-1]); row("x",x0,gx-g/2,z1-D_/2,D_,[1,-1]); row("x",gx+g/2,x1,z1-D_/2,D_,[1,-1]);
   const y0=z0+D_, y1=z1-D_; if(uc){ row("z",y0,gz-g/2,x0+D_/2,D_,[1,-1]); row("z",gz+g/2,y1,x0+D_/2,D_,[1,-1]); } else row("z",y0,y1,x0+D_/2,D_,[1,-1]); row("z",y0,y1,x1-D_/2,D_,[1,-1]);
-  const ix=x1-D_-(x0+D_), iz=y1-y0; if(Math.min(ix,iz)>11){ Math.random()<.5?kazan(mx,mz):Math.random()<.5?palm(mx,mz):dönerStand(mx,mz); if(Math.random()<.6) cop(x0+D_+1.6,y0+1.6); if(iz>14&&Math.random()<.7) ip(mx,y0+3,false,ix-.1); }
+  const ix=x1-D_-(x0+D_), iz=y1-y0; if(Math.min(ix,iz)>11){ Math.random()<.5?kuyu(mx,mz):Math.random()<.5?palm(mx,mz):tezgah(mx,mz); if(Math.random()<.6) cop(x0+D_+1.6,y0+1.6); if(iz>14&&Math.random()<.7) ip(mx,y0+3,false,ix-.1); }
 }
 function meydan(r,orta){                                         // açık alan; ortadakinin içi oyuncular için boş bırakılır
   const [x,z]=ort(r), w=en_(r)/2, d=boy_(r)/2;
-  if(!orta){ Math.random()<.6?kazan(x,z):dönerStand(x,z); lanternLine([x-w+1,z-d*.5],[x+w-1,z-d*.5]); if(d>9) lanternLine([x-w+1,z+d*.55],[x+w-1,z+d*.55]); }
+  if(!orta){ Math.random()<.6?kuyu(x,z):tezgah(x,z); lanternLine([x-w+1,z-d*.5],[x+w-1,z-d*.5]); if(d>9) lanternLine([x-w+1,z+d*.55],[x+w-1,z+d*.55]); }
   for(const sx of [-1,1]) for(const sz of [-1,1]){ const X=x+sx*(w-2.5), Z=z+sz*(d-2.5); if(Math.random()<.6) palm(X,Z); else direk(X,Z); obstacles.push({x:X,z:Z,hw:.35,hd:.35,h:7}); }
   for(const s of [-1,1]) if(bosMu(x+s*(w-1),z,2.4)) menuBoard(x+s*(w-1),z,-s*Math.PI/2,4.2,3.15,1.6,true),obstacles.push({x:x+s*(w-1),z,hw:.25,hd:2.1,h:4.6});
 }
-function pazar(r){ const ax=en_(r)>=boy_(r); let i=0; for(let x=r.x0+4;x<r.x1-3.5;x+=ax?7.5:8) for(let z=r.z0+4;z<r.z1-3;z+=6.5){ if(++i%5===0&&Math.random()<.6) kazan(x,z); else if(Math.random()<.82) dönerStand(x+rnd(-.6,.6),z); } lanternLine([r.x0+1,r.z0+1],[r.x1-1,r.z1-1]); lanternLine([r.x1-1,r.z0+1],[r.x0+1,r.z1-1]); }
+function pazar(r){ const ax=en_(r)>=boy_(r); let i=0; for(let x=r.x0+4;x<r.x1-3.5;x+=ax?7.5:8) for(let z=r.z0+4;z<r.z1-3;z+=6.5){ if(++i%5===0&&Math.random()<.6) kuyu(x,z); else if(Math.random()<.82) tezgah(x+rnd(-.6,.6),z); } lanternLine([r.x0+1,r.z0+1],[r.x1-1,r.z1-1]); lanternLine([r.x1-1,r.z0+1],[r.x0+1,r.z1-1]); }
 function mezarlik(r){                                            // alçak taş duvar, iki kapı, eğri taşlar, selviler
   nd(mesh(new THREE.PlaneGeometry(en_(r)-.6,boy_(r)-.6).rotateX(-Math.PI/2),TOPRAK,(r.x0+r.x1)/2,.03,(r.z0+r.z1)/2)); const [mx,mz]=ort(r), g=2.6;
   const duvar=(x0,x1,z0,z1)=>{ const w=Math.max(.4,x1-x0), d=Math.max(.4,z1-z0), x=(x0+x1)/2, z=(z0+z1)/2; mesh(new THREE.BoxGeometry(w,1.5,d),TAS,x,.75,z); nd(mesh(new THREE.BoxGeometry(w+.16,.14,d+.16),SLAB,x,1.55,z)); obstacles.push({x,z,hw:w/2,hd:d/2,h:1.6}); };
@@ -115,7 +121,7 @@ function bol(r,derin,adalar,yollar){
   if(a-lo<12||hi-b<12){ adalar.push(r); return; } yollar.push(ax?{ax:"z",c,gen,a0:r.z0,a1:r.z1}:{ax:"x",c,gen,a0:r.x0,a1:r.x1});
   bol(ax?{...r,x1:a}:{...r,z1:a},derin+1,adalar,yollar); bol(ax?{...r,x0:b}:{...r,z0:b},derin+1,adalar,yollar);
 }
-const SEHIR={g:null,tohum:null,boy:0,ad:"",x:0,z:0,parca:[]};      // x,z: meydandaki başlangıç noktası
+const SEHIR={g:null,tohum:null,boy:0,ad:"",x:0,z:0,parca:[],lamba:[],sakla:[],jen:[]};      // x,z: meydandaki başlangıç noktası
 const AD1=["Kuyulu","Eski","Kara","Yedi","Kör","Issız","Küllü","Çatal","Sağır","Dikenli"], AD2=["Hamam","Çeşme","Değirmen","Mezarlık","Fırın","Konak","Çınar","Kuyu","Kervan","Tabakhane"];
 function sehirKur(tohum,boy){
   if(SEHIR.tohum===tohum&&SEHIR.boy===boy) return; const t0=performance.now(), eski=Math.random; sehirYik(); Math.random=tohumlu(tohum); ARENA=boy;
@@ -133,12 +139,14 @@ function sehirKur(tohum,boy){
   for(const y of yollar){ const x=y.ax==="x", P=(a,c,u,v)=>x?cizgi(a,c,u,v):cizgi(c,a,v,u);
     if(y.gen>6) for(let a=y.a0+3;a<y.a1-3;a+=4) P(a,y.c,2,.16); if(y.gen>7) for(const a of [y.a0+5,y.a1-5]) for(let k=-3;k<=3;k++) P(a,y.c+k*.95,3.2,.5);
     for(let a=y.a0+rnd(6,20);a<y.a1-5;a+=rnd(14,30)){ const c=y.c+(Math.random()<.5?-1:1)*(y.gen/2-1.25), u=Math.random(); if(y.gen>6.6&&u<.5) x?araba(a,c,false):araba(c,a,true); else if(y.gen>4.5&&u<.7) x?cop(a,c):cop(c,a); else if(u<.95) x?direk(a,y.c+(c>y.c?1:-1)*(y.gen/2-.3)):direk(y.c+(c>y.c?1:-1)*(y.gen/2-.3),a); }
+    for(let a=y.a0+rnd(4,30);a<y.a1-4;a+=rnd(26,44)){ const k=Math.random()<.5?-1:1, c=y.c+k*(y.gen/2+.2); x?dolap(a,c,k>0?Math.PI:0):dolap(c,a,k>0?-Math.PI/2:Math.PI/2); }
     const a=rnd(y.a0+4,y.a1-4), X=x?a:y.c+.8, Z=x?y.c+.8:a; if(!onWalk(X,Z,.8)&&bosMu(X,Z,.8)) nd(mesh(new THREE.CircleGeometry(.62,20).rotateX(-Math.PI/2),ROGAR,X,.025,Z)); }
+  for(let i=0,n=boy<100?3:boy<115?4:5;i<300&&SEHIR.jen.length<n;i++){ const y=pickR(yollar), a=rnd(y.a0+6,y.a1-6), c=y.c+(Math.random()<.5?-1:1)*(y.gen/2+.2), X=y.ax==="x"?a:c, Z=y.ax==="x"?c:a; if(bosMu(X,Z,1.3)&&Math.hypot(X-mx,Z-mz)>26&&!SEHIR.jen.some(q=>Math.hypot(q.x-X,q.z-Z)<42)) jenerator(X,Z); }
   SEHIR.adalar=adalar; birlestir(g); kok=scene; navFree=null; solgunlas(); Math.random=eski; SEHIR.ms=performance.now()-t0;
 }
 function sehirYik(){
   const g=SEHIR.g; if(g){ scene.remove(g); g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material&&o.material.userData.gecici){ if(o.material.map&&o.material.userData.kopya) o.material.map.dispose(); o.material.dispose(); } }); }
-  for(const l of [obstacles,walks,streetSigns,spits,kazanlar,kamKutu,meydanKutu,SEHIR.parca]) l.length=0; izgara.clear(); kIzgara.clear(); wIzgara.clear(); SEHIR.g=null;
+  for(const l of [obstacles,walks,streetSigns,spits,kamKutu,meydanKutu,SEHIR.parca,SEHIR.lamba,SEHIR.sakla,SEHIR.jen]) l.length=0; izgara.clear(); kIzgara.clear(); wIzgara.clear(); SEHIR.g=null;
 }
 // Binlerce küçük parça, 40 metrelik karolar hâlinde birleşir: hem az çizim çağrısı, hem de sisin ardındaki karolar hiç çizilmez
 const KARO=40;

@@ -1,4 +1,4 @@
-// ---------- Küçük harita: baktığın yön yukarıda. Ağa'yı ve malzemeleri göstermez, onları bulmak oyunun kendisi ----------
+// ---------- Küçük harita: baktığın yön yukarıda. Karabasan'ı ve düş parçalarını göstermez, onları bulmak oyunun kendisi ----------
 const hrt=el("harita"), hg=hrt.getContext("2d"), planC=document.createElement("canvas"), PLAN=3, HR=44;   // PLAN: metre başına piksel, HR: görünen yarıçap (m)
 let planK="";
 function planCiz(){                                              // şehrin planı, her yeni şehirde bir kez
@@ -14,6 +14,7 @@ function haritaCiz(){
   g.setTransform(1,0,0,1,n/2,n/2); const kenar=n/2-4*o;
   const nokta=(x,z,renk,r,tut)=>{ const dx=(x-P.x)*k, dz=(z-P.z)*k; let X=dx*c-dz*s, Y=dx*s+dz*c; const m=Math.max(Math.abs(X),Math.abs(Y)); if(m>kenar){ if(!tut) return; X*=kenar/m; Y*=kenar/m; } g.fillStyle=renk; g.beginPath(); g.arc(X,Y,r*o,0,7); g.fill(); };
   const aga=rol==="aga"; if(!aga) V.forEach(v=>{ if(v.id===ben||!v.k||v===izl) return; const p=v.k.g.position; if(v.durum===D.SAG) nokta(p.x,p.z,"#d0c7b5",2.5,true); else if(v.durum===D.KAFES) nokta(p.x,p.z,"#d46556",3,true); });   // uzaktakiler kenarda durur
+  for(const q of jenler) if(q.d===1) nokta(q.x,q.z,"#ffc98a",3.5,true); else if(!aga) nokta(q.x,q.z,"#8d7a4a",2.5,false); if(aga) for(const q of tuzaklar) nokta(q.x,q.z,"#7a2a22",2.5,false);
   if(state.kacis) nokta(tunel.x,tunel.z,"#ffd98a",4,true); else if(aga&&izT>0) nokta(isikKolon.position.x,isikKolon.position.z,"#d46556",3.5,true);       // Ağa yalnız duyduğu sesin yerini görür
   g.fillStyle=aga?"#d46556":"#fff8e8"; g.beginPath(); g.moveTo(0,-6*o); g.lineTo(4*o,4.5*o); g.lineTo(0,2*o); g.lineTo(-4*o,4.5*o); g.closePath(); g.fill();
 }

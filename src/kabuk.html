@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gece Yarısı</title>
-<meta name="description" content="Arkadaşlarınla oynanan korku oyunu: biriniz Ağa, diğerleriniz av.">
+<meta name="description" content="Arkadaşlarınla oynanan korku oyunu: biriniz Karabasan, diğerleriniz onun düşünde.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
@@ -23,7 +23,7 @@ canvas{display:block}
 #ekip{margin-top:12px;line-height:24px} #ekip .d1,#ekip .d2{color:var(--uyari)} #ekip .d3{color:rgba(208,199,181,.4);text-decoration:line-through} #ekip .d4{color:var(--sonuk);font-style:italic}
 #feed{margin-top:12px;font:italic 400 16px/24px var(--yazi);color:var(--sonuk);max-width:300px}
 #sagUst{position:absolute;top:calc(24px + var(--sat));right:calc(24px + var(--sar));text-align:right;line-height:24px} #sayi{font-size:24px;line-height:32px} #malzeme .ok{color:rgba(208,199,181,.35);text-decoration:line-through}
-#sagAlt{position:absolute;right:calc(24px + var(--sar));bottom:calc(24px + var(--sab));font-size:20px;line-height:1}
+#sagAlt{position:absolute;right:calc(24px + var(--sar));bottom:calc(24px + var(--sab));font-size:20px;line-height:1.3;text-align:right;white-space:pre-line}
 #cross{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(208,199,181,.6)}
 #banner{position:absolute;top:28%;width:100%;padding:0 16px;text-align:center;font-size:40px;line-height:1.2;opacity:0;transition:opacity 1s;text-shadow:0 0 16px #000,0 0 4px #000} #banner small{display:block;margin-top:8px;font:italic 400 20px/1.3 var(--yazi);color:var(--sonuk)}
 #alert{position:absolute;left:0;right:0;bottom:calc(112px + var(--sab));padding:0 16px;text-align:center;font:italic 400 24px/1.2 var(--yazi);opacity:0;transition:opacity .2s;text-shadow:0 0 8px #000,0 0 2px #000} #alert.on{opacity:1} #alert.bad{color:var(--uyari)}
@@ -45,14 +45,16 @@ button{min-height:48px;padding:0 20px;border:1px solid var(--cizgi);border-radiu
 #karakterler{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} #karakterler button{min-height:44px;padding:0} #karakterler .sec{border-color:var(--kemik);background:rgba(208,199,181,.12)}
 #odaNot{margin:16px 0 0;font-style:italic} #sonuc{padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--cizgi)} #sonuc p{margin-top:8px}
 #menu{z-index:6;display:none;background:rgba(0,0,0,.82)} #menu .kol{margin:auto} #menuNot{margin-top:8px;font-style:italic} #menu button{width:100%;margin-top:8px} #mDevam{margin-top:20px!important} .ayar{display:grid;grid-template-columns:120px 1fr 40px;gap:12px;align-items:center;height:40px} .ayar span{text-align:right;color:var(--sonuk)} .ayar input{width:100%;margin:0;accent-color:var(--kemik)}
-#tuslar{display:grid;grid-template-columns:96px 1fr;gap:4px 12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--cizgi);font-size:16px;color:var(--sonuk)} #tuslar b{font-weight:400;color:var(--kemik)}
+#tuslar{display:grid;grid-template-columns:96px 1fr;gap:4px 12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--cizgi);font-size:16px;color:var(--sonuk)} #tuslar b{font-weight:400;color:var(--kemik)} #tuslar .bas{grid-column:1/-1;margin-top:8px;color:var(--uyari)}
+#geceAyar{display:grid;gap:8px} #geceAyar>div{display:grid;grid-template-columns:112px repeat(3,1fr);gap:8px;align-items:center} #geceAyar>.ac{grid-template-columns:repeat(2,1fr)} #geceAyar button{min-height:44px;padding:0} #geceAyar .sec{border-color:var(--kemik);background:rgba(208,199,181,.12)} #geceAyar button:disabled{opacity:.45} #geceAyar .sec:disabled{opacity:.9}
+body.kork #hud{visibility:hidden!important} body.kork #vig{opacity:1!important;background:radial-gradient(ellipse at center,transparent 34%,#000 82%)} body.sakli #cross{display:none} body.sakli #vig{opacity:1!important;background:repeating-linear-gradient(0deg,rgba(6,4,3,.97) 0 5.5vh,rgba(0,0,0,.1) 6vh 8.6vh,rgba(6,4,3,.97) 9vh)} body.ofke #vig{opacity:.85!important;background:radial-gradient(ellipse at center,transparent 30%,rgba(110,8,0,.8) 100%)} #st.nefes i{background:#9fb4cf}
 #touch{display:none} body.touch.oyunda #touch{display:block;position:fixed;inset:0;z-index:2;touch-action:none}
 #joy{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:1px solid var(--cizgi);pointer-events:none} #joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(208,199,181,.28)} #joy.run{border-color:var(--kemik)} #joy.idle{opacity:.5;left:calc(92px + var(--sal));top:auto;bottom:calc(40px + var(--sab));margin:0 0 0 -56px}
-.tb{position:absolute;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.35);font-size:16px;touch-action:none} .tb.on{background:rgba(208,199,181,.18)} #tA{right:calc(24px + var(--sar));bottom:calc(40px + var(--sab));width:88px;height:88px;font-size:20px} #tF{right:calc(128px + var(--sar));bottom:calc(28px + var(--sab));width:64px;height:64px} #tJ{right:calc(32px + var(--sar));bottom:calc(144px + var(--sab));width:64px;height:64px} body.aga #tJ{display:none} #tMenu{top:calc(16px + var(--sat));left:50%;width:48px;height:48px;margin-left:-24px;border-radius:2px;border-color:transparent;background:none}
-body.touch #sagAlt{bottom:calc(232px + var(--sab));font-size:18px} body.touch #alma{top:calc(72px + var(--sat));width:200px;font-size:20px} body.touch #solUst,body.touch #sagUst{font-size:16px;line-height:20px;top:calc(16px + var(--sat));left:calc(16px + var(--sal))} body.touch #sagUst{left:auto;right:calc(16px + var(--sar))} body.touch #harita{width:104px;height:104px;margin-bottom:12px} body.touch #st{width:104px} body.touch #ekip{line-height:20px} body.touch #feed{font-size:14px;line-height:20px;max-width:min(240px,42vw)} body.touch #banner{font-size:32px} body.touch #banner small{font-size:18px} body.touch #alert{font-size:20px;bottom:auto;top:calc(58% + var(--sat))} body.touch #orta{bottom:auto;top:calc(50% + 24px)}
+.tb{position:absolute;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.35);font-size:16px;touch-action:none} .tb.on{background:rgba(208,199,181,.18)} #tA{right:calc(24px + var(--sar));bottom:calc(40px + var(--sab));width:88px;height:88px;font-size:20px} #tF{right:calc(128px + var(--sar));bottom:calc(28px + var(--sab));width:64px;height:64px} #tJ{right:calc(32px + var(--sar));bottom:calc(144px + var(--sab));width:64px;height:64px} body.aga #tJ{display:none!important} #tE{right:calc(112px + var(--sar));bottom:calc(112px + var(--sab));width:64px;height:64px} #tQ{right:calc(104px + var(--sar));bottom:calc(184px + var(--sab));width:56px;height:56px;font-size:14px} #tR{right:calc(32px + var(--sar));bottom:calc(144px + var(--sab));width:64px;height:64px} .tb.bos{opacity:.5} #tMenu{top:calc(16px + var(--sat));left:50%;width:48px;height:48px;margin-left:-24px;border-radius:2px;border-color:transparent;background:none}
+body.touch #sagAlt{bottom:calc(248px + var(--sab));font-size:16px} body.touch.cok #malzeme{display:none} body.touch #alma{top:calc(72px + var(--sat));width:200px;font-size:20px} body.touch #solUst,body.touch #sagUst{font-size:16px;line-height:20px;top:calc(16px + var(--sat));left:calc(16px + var(--sal))} body.touch #sagUst{left:auto;right:calc(16px + var(--sar))} body.touch #harita{width:104px;height:104px;margin-bottom:12px} body.touch #st{width:104px} body.touch #ekip{line-height:20px} body.touch #feed{font-size:14px;line-height:20px;max-width:min(240px,42vw)} body.touch #banner{font-size:32px} body.touch #banner small{font-size:18px} body.touch #alert{font-size:20px;bottom:auto;top:calc(58% + var(--sat))} body.touch #orta{bottom:auto;top:calc(50% + 24px)}
 body.touch #solUst>div{max-width:108px} body.touch #ekip div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} body.touch #feed{max-width:108px} body.touch #feed div:nth-child(n+3){display:none}
-@media(max-aspect-ratio:21/20){ body.touch #alma{left:56%;width:min(180px,46vw);font-size:18px} }
-@media(max-height:500px){ body.touch #alma{left:60%;width:180px} body.touch #ekip{font-size:14px;line-height:16px} body.touch #feed{margin-top:4px;line-height:18px;max-height:36px;overflow:hidden} body.touch #feed div:nth-child(n+2){display:none} #solUst{display:flex;gap:12px} #harita{flex:none} body.touch #sagAlt{bottom:calc(48px + var(--sab));right:calc(208px + var(--sar))} #tJ{bottom:calc(104px + var(--sab))!important;right:calc(120px + var(--sar))!important} body.touch #banner{top:30%} body.touch #malzeme{font-size:14px;line-height:18px} h1{font-size:48px} #ekran{padding-left:calc(32px + var(--sal));padding-top:20px;padding-bottom:20px} }
+@media(max-aspect-ratio:21/20){ body.touch #alma{top:calc(164px + var(--sat));left:62%;width:180px;font-size:18px} }
+@media(max-height:500px){ body.touch #alma{left:60%;width:180px} body.touch #ekip{font-size:14px;line-height:16px} body.touch #feed{margin-top:4px;line-height:18px;max-height:36px;overflow:hidden} body.touch #feed div:nth-child(n+2){display:none} #solUst{display:flex;gap:12px} #harita{flex:none} body.touch #sagAlt{bottom:calc(48px + var(--sab));right:calc(208px + var(--sar))} #tJ,#tR{bottom:calc(104px + var(--sab));right:calc(120px + var(--sar))} #tE{right:calc(200px + var(--sar));bottom:calc(100px + var(--sab))} #tQ{right:calc(272px + var(--sar));bottom:calc(92px + var(--sab))} body.touch #sagAlt{bottom:calc(24px + var(--sab))} body.touch #banner{top:30%} body.touch #malzeme{font-size:14px;line-height:18px} h1{font-size:48px} #ekran{padding-left:calc(32px + var(--sal));padding-top:20px;padding-bottom:20px} }
 @media(max-aspect-ratio:21/20){ #ekran{padding:calc(24px + var(--sat)) 24px calc(24px + var(--sab));background:linear-gradient(0deg,rgba(0,0,0,.94) 55%,rgba(0,0,0,.5) 78%,transparent)} .kol{margin:auto auto 0;width:100%;max-width:440px} h1{font-size:48px} p{margin-top:12px} label{margin-top:16px} body.touch #alert{top:auto;bottom:calc(296px + var(--sab))} body.touch #orta{top:auto;bottom:calc(264px + var(--sab))} }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" defer></script>
@@ -64,19 +66,19 @@ body.touch #solUst>div{max-width:108px} body.touch #ekip div{overflow:hidden;tex
 <div id="vig"></div>
 <div id="hud">
   <div id="solUst"><canvas id="harita" aria-hidden="true"></canvas><div><div id="st"><i></i></div><div id="ekip"></div><div id="feed"></div></div></div>
-  <div id="sagUst"><div id="sayi">0/5</div><div id="malzeme"></div></div>
+  <div id="sagUst"><div id="sayi"></div><div id="malzeme"></div></div>
   <div id="sagAlt"></div><div id="cross"></div><div id="orta"></div><div id="alert"></div>
   <div id="alma"><span id="almaA"></span><em id="almaY"></em><div><i id="almaB"></i></div></div>
   <div id="banner"></div>
 </div>
 <div id="eller"><svg viewBox="0 0 100 120"><g fill="none" stroke="#060304" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="17" d="M50 125C49 108 46 96 47 84"/><path stroke-width="9" d="M40 82L46 66M47 80L50 60M54 81L57 63M59 84L64 70M40 88L32 78"/><path stroke-width="6" d="M46 68L37 45L35 31M50 62L48 36L50 20M57 64L61 39L66 25M64 71L74 53L81 44M33 79L21 67L18 57"/><path stroke-width="2.600" d="M35 32L36 20M50 21L53 8M66 26L72 14M81 44L88 37M18 58L18 48"/></g></svg><svg viewBox="0 0 100 120"><g fill="none" stroke="#060304" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="17" d="M50 125C49 108 46 96 47 84"/><path stroke-width="9" d="M40 82L46 66M47 80L50 60M54 81L57 63M59 84L64 70M40 88L32 78"/><path stroke-width="6" d="M46 68L37 45L35 31M50 62L48 36L50 20M57 64L61 39L66 25M64 71L74 53L81 44M33 79L21 67L18 57"/><path stroke-width="2.600" d="M35 32L36 20M50 21L53 8M66 26L72 14M81 44L88 37M18 58L18 48"/></g></svg><svg viewBox="0 0 100 120"><g fill="none" stroke="#060304" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="17" d="M50 125C49 108 46 96 47 84"/><path stroke-width="9" d="M40 82L46 66M47 80L50 60M54 81L57 63M59 84L64 70M40 88L32 78"/><path stroke-width="6" d="M46 68L37 45L35 31M50 62L48 36L50 20M57 64L61 39L66 25M64 71L74 53L81 44M33 79L21 67L18 57"/><path stroke-width="2.600" d="M35 32L36 20M50 21L53 8M66 26L72 14M81 44L88 37M18 58L18 48"/></g></svg></div>
 <div id="kara"></div>
-<div id="touch"><div id="joy" class="idle"><i></i></div><button class="tb" id="tA">Biber</button><button class="tb" id="tF">Fener</button><button class="tb" id="tJ">Zıpla</button><button class="tb" id="tMenu" aria-label="Menü">II</button></div>
+<div id="touch"><div id="joy" class="idle"><i></i></div><button class="tb" id="tA">Fişek</button><button class="tb" id="tF">Fener</button><button class="tb" id="tJ">Zıpla</button><button class="tb" id="tE" hidden></button><button class="tb" id="tQ" hidden></button><button class="tb" id="tR" hidden></button><button class="tb" id="tMenu" aria-label="Menü">II</button></div>
 
 <div id="ekran">
   <div class="kol" id="giris">
     <h1>Gece Yarısı</h1>
-    <p>Biriniz Ağa, diğerleriniz mahalleli. Ağa'nın mutfağından kaçan beş malzemeyi karanlıkta bulun, ışık tüneline ulaşın. Ani ses ve görüntü içerir.</p>
+    <p>Aynı kâbustasınız ve biriniz Karabasan. Dağılmış düş parçalarını karanlıkta bulun, ışık tüneline ulaşıp uyanın. Ani ses ve görüntü içerir.</p>
     <label for="ad">Adın</label><input id="ad" maxlength="14" placeholder="Misafir" autocomplete="off" autocapitalize="words" spellcheck="false">
     <button class="ana tam" id="kur" disabled>Yükleniyor</button>
     <label for="kodGir">Oda kodu</label><div class="dar"><input id="kodGir" placeholder="5 karakter" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="gir" disabled>Katıl</button></div>
@@ -88,7 +90,8 @@ body.touch #solUst>div{max-width:108px} body.touch #ekip div{overflow:hidden;tex
     <div id="kodSatir"><span id="kod"></span><button id="kopya">Davet linkini kopyala</button></div>
     <div id="liste"></div>
     <p id="odaNot"></p><button class="duz" id="bot" hidden></button>
-    <label>Mahallelin</label><div id="karakterler"></div>
+    <label>Karakterin</label><div id="karakterler"></div>
+    <label>Gece ayarları</label><div id="geceAyar"></div>
     <button class="ana tam" id="basla" hidden style="margin-top:24px">Geceyi başlat</button>
     <div id="durumYazi" role="status"></div>
     <button class="duz" id="ayril">Odadan ayrıl</button>
@@ -98,7 +101,7 @@ body.touch #solUst>div{max-width:108px} body.touch #ekip div{overflow:hidden;tex
   <h2>Gece Yarısı</h2><div id="menuNot"></div>
   <button class="ana" id="mDevam">Devam et</button><button id="mCik">Odadan ayrıl</button>
   <div style="margin-top:16px"><div class="ayar">Bakış hızı<input type="range" id="aSens" min="0.4" max="2.2" step="0.1"><span id="aSensV"></span></div><div class="ayar">Ses<input type="range" id="aSfx" min="0" max="1" step="0.1"><span id="aSfxV"></span></div><div class="ayar">Müzik<input type="range" id="aMus" min="0" max="1" step="0.1"><span id="aMusV"></span></div></div>
-  <div id="tuslar"><b>WASD</b>yürü<b>Shift</b>koş<b>Space</b>zıpla<b>Sol tık</b>biber at, Ağa isen vur<b>F</b>fener, Ağa isen dinle<b>M</b>ses</div>
+  <div id="tuslar"><b>WASD</b>yürü<b>Shift</b>koş<b>Space</b>zıpla, saklanırken nefesini tut<b>Sol tık</b>elindekini kullan<b>Q</b>eşyaları değiştir<b>E</b>saklan, çık<b>F</b>fener<b>M</b>ses<b class="bas">Karabasan</b><b>Sol tık</b>vur<b>F</b>dinle<b>Q</b>duvarlardan süzül<b>E</b>tuzak kur<b>R</b>öfke</div>
 </div></div>
 <script>setTimeout(()=>{ const b=document.getElementById("kur"); if(b.textContent==="Yükleniyor") b.textContent="Açılamadı, iOS 16.4 veya üstü ve internet gerekir"; },25000);</script>
 <script type="module">
