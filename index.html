@@ -18,7 +18,8 @@ canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 0 6px #000,0 1px 2px #000;visibility:hidden} body.oyunda #hud{visibility:visible}
 #vig{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at center,transparent 38%,rgba(26,0,0,.94) 100%)} body:not(.oyunda) #vig{display:none}
 #solUst{position:absolute;top:calc(24px + var(--sat));left:calc(24px + var(--sal))}
-#st{width:120px;height:2px;background:var(--cizgi)} #st i{display:block;height:100%;background:var(--kemik);transform-origin:left} #st.yorgun i{background:#9a2a20}
+#harita{width:160px;height:160px;margin-bottom:16px;border:1px solid var(--cizgi);border-radius:2px}
+#st{width:160px;height:2px;background:var(--cizgi)} #st i{display:block;height:100%;background:var(--kemik);transform-origin:left} #st.yorgun i{background:#9a2a20}
 #ekip{margin-top:12px;line-height:24px} #ekip .d1,#ekip .d2{color:var(--uyari)} #ekip .d3{color:rgba(208,199,181,.4);text-decoration:line-through} #ekip .d4{color:var(--sonuk);font-style:italic}
 #feed{margin-top:12px;font:italic 400 16px/24px var(--yazi);color:var(--sonuk);max-width:300px}
 #sagUst{position:absolute;top:calc(24px + var(--sat));right:calc(24px + var(--sar));text-align:right;line-height:24px} #sayi{font-size:24px;line-height:32px} #malzeme .ok{color:rgba(208,199,181,.35);text-decoration:line-through}
@@ -48,8 +49,10 @@ button{min-height:48px;padding:0 20px;border:1px solid var(--cizgi);border-radiu
 #touch{display:none} body.touch.oyunda #touch{display:block;position:fixed;inset:0;z-index:2;touch-action:none}
 #joy{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:1px solid var(--cizgi);pointer-events:none} #joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(208,199,181,.28)} #joy.run{border-color:var(--kemik)} #joy.idle{opacity:.5;left:calc(92px + var(--sal));top:auto;bottom:calc(40px + var(--sab));margin:0 0 0 -56px}
 .tb{position:absolute;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.35);font-size:16px;touch-action:none} .tb.on{background:rgba(208,199,181,.18)} #tA{right:calc(24px + var(--sar));bottom:calc(40px + var(--sab));width:88px;height:88px;font-size:20px} #tF{right:calc(128px + var(--sar));bottom:calc(28px + var(--sab));width:64px;height:64px} #tJ{right:calc(32px + var(--sar));bottom:calc(144px + var(--sab));width:64px;height:64px} body.aga #tJ{display:none} #tMenu{top:calc(16px + var(--sat));left:50%;width:48px;height:48px;margin-left:-24px;border-radius:2px;border-color:transparent;background:none}
-body.touch #sagAlt{bottom:calc(232px + var(--sab));font-size:18px} body.touch #alma{top:calc(72px + var(--sat));width:200px;font-size:20px} body.touch #solUst,body.touch #sagUst{font-size:16px;line-height:20px;top:calc(16px + var(--sat));left:calc(16px + var(--sal))} body.touch #sagUst{left:auto;right:calc(16px + var(--sar))} body.touch #ekip{line-height:20px} body.touch #feed{font-size:14px;line-height:20px;max-width:min(240px,42vw)} body.touch #banner{font-size:32px} body.touch #banner small{font-size:18px} body.touch #alert{font-size:20px;bottom:auto;top:calc(58% + var(--sat))} body.touch #orta{bottom:auto;top:calc(50% + 24px)}
-@media(max-height:500px){ body.touch #sagAlt{bottom:calc(48px + var(--sab));right:calc(208px + var(--sar))} #tJ{bottom:calc(104px + var(--sab))!important;right:calc(120px + var(--sar))!important} body.touch #banner{top:30%} body.touch #malzeme{font-size:14px;line-height:18px} h1{font-size:48px} #ekran{padding-left:calc(32px + var(--sal));padding-top:20px;padding-bottom:20px} }
+body.touch #sagAlt{bottom:calc(232px + var(--sab));font-size:18px} body.touch #alma{top:calc(72px + var(--sat));width:200px;font-size:20px} body.touch #solUst,body.touch #sagUst{font-size:16px;line-height:20px;top:calc(16px + var(--sat));left:calc(16px + var(--sal))} body.touch #sagUst{left:auto;right:calc(16px + var(--sar))} body.touch #harita{width:104px;height:104px;margin-bottom:12px} body.touch #st{width:104px} body.touch #ekip{line-height:20px} body.touch #feed{font-size:14px;line-height:20px;max-width:min(240px,42vw)} body.touch #banner{font-size:32px} body.touch #banner small{font-size:18px} body.touch #alert{font-size:20px;bottom:auto;top:calc(58% + var(--sat))} body.touch #orta{bottom:auto;top:calc(50% + 24px)}
+body.touch #solUst>div{max-width:108px} body.touch #ekip div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} body.touch #feed{max-width:108px} body.touch #feed div:nth-child(n+3){display:none}
+@media(max-aspect-ratio:21/20){ body.touch #alma{left:56%;width:min(180px,46vw);font-size:18px} }
+@media(max-height:500px){ body.touch #alma{left:60%;width:180px} body.touch #ekip{font-size:14px;line-height:16px} body.touch #feed{margin-top:4px;line-height:18px;max-height:36px;overflow:hidden} body.touch #feed div:nth-child(n+2){display:none} #solUst{display:flex;gap:12px} #harita{flex:none} body.touch #sagAlt{bottom:calc(48px + var(--sab));right:calc(208px + var(--sar))} #tJ{bottom:calc(104px + var(--sab))!important;right:calc(120px + var(--sar))!important} body.touch #banner{top:30%} body.touch #malzeme{font-size:14px;line-height:18px} h1{font-size:48px} #ekran{padding-left:calc(32px + var(--sal));padding-top:20px;padding-bottom:20px} }
 @media(max-aspect-ratio:21/20){ #ekran{padding:calc(24px + var(--sat)) 24px calc(24px + var(--sab));background:linear-gradient(0deg,rgba(0,0,0,.94) 55%,rgba(0,0,0,.5) 78%,transparent)} .kol{margin:auto auto 0;width:100%;max-width:440px} h1{font-size:48px} p{margin-top:12px} label{margin-top:16px} body.touch #alert{top:auto;bottom:calc(296px + var(--sab))} body.touch #orta{top:auto;bottom:calc(264px + var(--sab))} }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" defer></script>
@@ -60,7 +63,7 @@ body.touch #sagAlt{bottom:calc(232px + var(--sab));font-size:18px} body.touch #a
 <body>
 <div id="vig"></div>
 <div id="hud">
-  <div id="solUst"><div id="st"><i></i></div><div id="ekip"></div><div id="feed"></div></div>
+  <div id="solUst"><canvas id="harita" aria-hidden="true"></canvas><div><div id="st"><i></i></div><div id="ekip"></div><div id="feed"></div></div></div>
   <div id="sagUst"><div id="sayi">0/5</div><div id="malzeme"></div></div>
   <div id="sagAlt"></div><div id="cross"></div><div id="orta"></div><div id="alert"></div>
   <div id="alma"><span id="almaA"></span><em id="almaY"></em><div><i id="almaB"></i></div></div>
@@ -1387,7 +1390,7 @@ function oyunKur(m){
   for(const [id,ad,kar,x,z] of m.o){ const v={id,ad,kar,rol:id===m.aga?"aga":"halk",durum:D.SAG,x,y:0,z,r:Math.PI,fener:true,kos:false,kafes:-1,kt:0,k:null,hiz:0}; V.set(id,v); if(v.rol==="halk"){ v.k=kisiYap(kar); v.k.g.position.set(x,walkY(x,z),z); if(id!==ben&&rol!=="aga"){ v.isim=yazi(ad); v.k.g.add(v.isim); } if(id===ben) v.k.fen.visible=false; } }
   items=m.i.map(([k,x,z])=>kavanoz(k,x,z)); kafesler=m.k.map(([x,z,a])=>kafesYap(x,z,a)); [agaHedef.x,agaHedef.z,agaHedef.r]=m.a; agaHedef.y=0; golem.g.position.set(m.a[0],0,m.a[1]); golem.g.rotation.y=m.a[2]; golem.alive=golem.g.visible=true;
   const b=V.get(ben); if(rol==="aga"){ player.position.set(m.a[0],walkY(...m.a),m.a[1]); camYaw=m.a[2]+Math.PI; gece.far=58; } else if(b){ player.position.set(b.x,walkY(b.x,b.z),b.z); camYaw=0; gece.far=46; }
-  camPitch=.3; hazirlik=HAZIRLIK; benDurum=b?D.SAG:D.GITTI; benKafes=-1; izleId=null; biberim=1; dinleCd=dinleT=vurCd=izT=0; kamSon.set(1e9,0,0); scene.fog.far=gece.far; hemi.intensity=rol==="aga"?.75:.34; hemi.color.setHex(rol==="aga"?0xffb49a:0xffeccc); dolunay.intensity=rol==="aga"?9:2; dolunay.distance=rol==="aga"?26:11;
+  player.rotation.y=camYaw+Math.PI; camPitch=.3; hazirlik=HAZIRLIK; benDurum=b?D.SAG:D.GITTI; benKafes=-1; izleId=null; biberim=1; dinleCd=dinleT=vurCd=izT=0; kamSon.set(1e9,0,0); scene.fog.far=gece.far; hemi.intensity=rol==="aga"?.75:.34; hemi.color.setHex(rol==="aga"?0xffb49a:0xffeccc); dolunay.intensity=rol==="aga"?9:2; dolunay.distance=rol==="aga"?26:11;
   Object.assign(state,{running:true,paused:false,time:0,stamina:100,tired:false,vy:0,onGround:true,fener:rol!=="aga",fisilti:8}); for(const k in keys) keys[k]=false; joyReset(); ekranKapat(); lastT=performance.now();
   el("tA").textContent=rol==="aga"?"Vur":"Biber"; el("tF").textContent=rol==="aga"?"Dinle":"Fener";
   if(rol==="aga") banner("Ağa sensin","Beş malzemeyi toplamadan hepsini bul"); else banner(SEHIR.ad,"Beş malzemeyi bulun, tünel açılınca kaçın");
@@ -1603,10 +1606,30 @@ MALZEME_AD.forEach(a=>{ const d=document.createElement("div"); d.textContent=a; 
 
 let qT=0,qN=0; function adaptQuality(now){ if(!qT||now-qT>6000){ qT=now; qN=0; return; } qN++; if(now-qT>=3000){ const f=qN/(now-qT)*1000; qT=now; qN=0; const p=renderer.getPixelRatio(); if(f<40&&p>.8) renderer.setPixelRatio(Math.max(.8,p-.2)); } }
 let lastT=performance.now();
-function loop(){ const now=performance.now(), dt=Math.min((now-lastT)/1000,.05); lastT=now; if(!state.elle){ if(!(state.paused&&AG.ev&&!AG.conn.size)){ if(AG.ev) simule(dt); update(dt); } hud(); if(state.running&&!state.paused) adaptQuality(now); if(!document.hidden) film(); } requestAnimationFrame(loop); }
+function loop(){ const now=performance.now(), dt=Math.min((now-lastT)/1000,.05); lastT=now; if(!state.elle){ if(!(state.paused&&AG.ev&&!AG.conn.size)){ if(AG.ev) simule(dt); update(dt); } hud(); haritaCiz(); if(state.running&&!state.paused) adaptQuality(now); if(!document.hidden) film(); } requestAnimationFrame(loop); }
 sehirKur((Math.random()*2**31)|0,70); mesgul(false); put("kur","Oda kur"); { const m=/oda=([A-Z0-9]{5})/i.exec(location.hash); if(m){ el("kodGir").value=m[1].toUpperCase(); document.body.classList.add("davet"); put("gir","Odaya katıl"); el("girisNot").textContent="Adını yaz ve odaya katıl"; } } addEventListener("hashchange",()=>{ const m=/oda=([A-Z0-9]{5})/i.exec(location.hash); if(m&&!ben) el("kodGir").value=m[1].toUpperCase(); });
-if(new URLSearchParams(location.search).has("test")) window.__g={state,V,AG,opt,keys,player,golem,npcs,D,obstacles,AU,get kafesler(){return kafesler;},SEHIR,sehirKur,izgara,urk,renderer,scene,camera,film,simule,update,hud,isle,bildir,eylem,ikinci,evBasla,yakala,kacisEv,tekBasina,navTo,navStep,uz,evNav,bosYer,clearLine,blocked,camYaw:(a,b)=>{ if(a!==undefined) camYaw=a; if(b!==undefined) camPitch=b; return camYaw; },get S(){return S;},get ben(){return ben;},get rol(){return rol;},get items(){return items;},get benDurum(){return benDurum;},lobi};
+if(new URLSearchParams(location.search).has("test")) window.__g={state,V,AG,opt,keys,player,golem,npcs,D,obstacles,AU,get kafesler(){return kafesler;},SEHIR,sehirKur,harita:()=>haritaCiz(),izgara,urk,renderer,scene,camera,film,simule,update,hud,isle,bildir,eylem,ikinci,evBasla,yakala,kacisEv,tekBasina,navTo,navStep,uz,evNav,bosYer,clearLine,blocked,camYaw:(a,b)=>{ if(a!==undefined) camYaw=a; if(b!==undefined) camPitch=b; return camYaw; },get S(){return S;},get ben(){return ben;},get rol(){return rol;},get items(){return items;},get benDurum(){return benDurum;},lobi};
 requestAnimationFrame(loop);
+
+// ---------- Küçük harita: baktığın yön yukarıda. Ağa'yı ve malzemeleri göstermez, onları bulmak oyunun kendisi ----------
+const hrt=el("harita"), hg=hrt.getContext("2d"), planC=document.createElement("canvas"), PLAN=3, HR=44;   // PLAN: metre başına piksel, HR: görünen yarıçap (m)
+let planK="";
+function planCiz(){                                              // şehrin planı, her yeni şehirde bir kez
+  const A=ARENA; planK=SEHIR.tohum+"|"+SEHIR.boy; planC.width=planC.height=2*A*PLAN; const g=planC.getContext("2d"), kutu=(x,z,w,d)=>g.fillRect((x-w+A)*PLAN,(z-d+A)*PLAN,2*w*PLAN,2*d*PLAN);
+  g.fillStyle="rgba(208,199,181,.07)"; for(const w of walks) g.fillRect((w.x0+A)*PLAN,(w.z0+A)*PLAN,(w.x1-w.x0)*PLAN,(w.z1-w.z0)*PLAN);
+  for(const o of obstacles){ const bina=o.h>5&&o.hw>1.2&&o.hd>1.2; if(!bina&&Math.max(o.hw,o.hd)<.6) continue; g.fillStyle=bina?"rgba(208,199,181,.36)":"rgba(208,199,181,.17)"; kutu(o.x,o.z,o.hw,o.hd); }
+}
+function haritaCiz(){
+  if(!state.running) return; if(planK!==SEHIR.tohum+"|"+SEHIR.boy) planCiz();
+  const b=hrt.clientWidth, o=Math.min(2,devicePixelRatio), n=Math.round(b*o); if(!n) return; if(hrt.width!==n) hrt.width=hrt.height=n;
+  const izl=izleId!==null&&benDurum!==D.SAG&&rol!=="aga"?V.get(izleId):null, y=izl?izl.r:camYaw, c=Math.cos(y), s=Math.sin(y), P=player.position, k=n/2/HR, A=ARENA, g=hg;
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,n,n); g.fillStyle="rgba(0,0,0,.62)"; g.fillRect(0,0,n,n); g.translate(n/2,n/2); g.rotate(y); g.scale(k/PLAN,k/PLAN); g.drawImage(planC,-(P.x+A)*PLAN,-(P.z+A)*PLAN);
+  g.setTransform(1,0,0,1,n/2,n/2); const kenar=n/2-4*o;
+  const nokta=(x,z,renk,r,tut)=>{ const dx=(x-P.x)*k, dz=(z-P.z)*k; let X=dx*c-dz*s, Y=dx*s+dz*c; const m=Math.max(Math.abs(X),Math.abs(Y)); if(m>kenar){ if(!tut) return; X*=kenar/m; Y*=kenar/m; } g.fillStyle=renk; g.beginPath(); g.arc(X,Y,r*o,0,7); g.fill(); };
+  const aga=rol==="aga"; if(!aga) V.forEach(v=>{ if(v.id===ben||!v.k||v===izl) return; const p=v.k.g.position; if(v.durum===D.SAG) nokta(p.x,p.z,"#d0c7b5",2.5,true); else if(v.durum===D.KAFES) nokta(p.x,p.z,"#d46556",3,true); });   // uzaktakiler kenarda durur
+  if(state.kacis) nokta(tunel.x,tunel.z,"#ffd98a",4,true); else if(aga&&izT>0) nokta(isikKolon.position.x,isikKolon.position.z,"#d46556",3.5,true);       // Ağa yalnız duyduğu sesin yerini görür
+  g.fillStyle=aga?"#d46556":"#fff8e8"; g.beginPath(); g.moveTo(0,-6*o); g.lineTo(4*o,4.5*o); g.lineTo(0,2*o); g.lineTo(-4*o,4.5*o); g.closePath(); g.fill();
+}
 
 </script>
 </body>
