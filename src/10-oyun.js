@@ -3,7 +3,7 @@ const V=new Map();                                               // öteki oyunc
 let items=[], kafesler=[], agaKim=null, agaHedef={x:0,y:0,z:0,r:0,hiz:0,vur:0}, izleId=null, yaymaT=0, hazirlik=0, benDurum=D.SAG, benKafes=-1, benKt=0, dinleCd=0, dinleT=0, vurCd=0, izT=0, rippleT=0;
 const gece={far:46,renk:new THREE.Color(0x06090f)};
 const isikKolon=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,50,16,1,true),new THREE.MeshBasicMaterial({color:0xff3a20,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,depthTest:false,fog:false,blending:THREE.AdditiveBlending})); isikKolon.position.y=25; isikKolon.visible=false; isikKolon.renderOrder=4; scene.add(isikKolon);
-const siluet=new THREE.MeshBasicMaterial({color:0xff2a14,transparent:true,opacity:.75,depthTest:false,fog:false,toneMapped:false});
+const siluet=new THREE.MeshBasicMaterial({color:0xeee4d6,transparent:true,opacity:.62,depthTest:false,depthWrite:false,fog:false,toneMapped:false}), siluetS=siluet.clone(); siluetS.opacity=.24;       // dinleyince duvarların ardından karakterin kendi biçimi
 function fener(on=!state.fener){ if(on&&state.pil<3){ ses("tik"); alertMsg("Pil bitti, yerden yenisini bul","bad"); return; } state.fener=on; ses("tik"); }
 
 // gece ışığı bir kez kurulur; şehrin gündüzü yoktur
@@ -28,21 +28,21 @@ function olay(m){                                               // hakemden gele
   case "bekle": el("durumYazi").textContent="Oyun sürüyor, sonraki geceye katılacaksın"; break;
   case "basla": oyunKur(m); break;
   case "s": if(state.running) goruntuAl(m); break;
-  case "vur": agaHedef.vur=VURUS_HAZIR+.22; ses("aga",golem.g.position.x,golem.g.position.z); break;
-  case "iska": ses("agavur",golem.g.position.x,golem.g.position.z); break;
-  case "gordu": golem.mode="chase"; if(beni){ alertMsg("Karabasan seni gördü","bad"); ses("gerilim"); } break;
+  case "vur": agaHedef.vur=VURUS_HAZIR+.22; elIsigi(.5); if(aga) state.fovK=-11; ses("aga",golem.g.position.x,golem.g.position.z); break;
+  case "iska": { const gp=agaYer(), r=agaYon(); if(aga){ state.fovK=6; } isin(elYer(),[gp.x+Math.sin(r)*5,gp.y+2,gp.z+Math.cos(r)*5],0x8a6a60); ses("agavur",gp.x,gp.z); pence(gp.x+Math.sin(r)*2.6,gp.y+2.4,gp.z+Math.cos(r)*2.6,r,0x6a6058); } break;
+  case "gordu": golem.mode="chase"; if(beni){ alertMsg("Karabasan seni gördü","bad");  } break;
   case "kaybetti": golem.mode="patrol"; if(!aga) alertMsg("Karabasan izini kaybetti"); break;
-  case "yakala": if(v){ v.durum=D.YAKALANDI; v.yara=v.sak=false; } if(beni){ state.yara=state.kok=0; state.sak=-1; document.body.classList.remove("sakli"); yakalandi(); } else { if(v&&v.k){ const p=v.k.g.position; ses("ciglik",p.x,p.z); burst(p.x,2,p.z,0x3a0606,26); } alertMsg(aga?`${ad} elinde`:`${ad} yakalandı`,"bad"); shake=Math.max(shake,aga?.35:.1); } break;
-  case "kafes": if(v) v.durum=D.KAFES; if(beni){ const q=kafesler[m.k]; benDurum=D.KAFES; benKafes=m.k; state.yakala=0; yuzBitti(); document.body.classList.remove("yakala"); document.body.classList.add("tutsak"); player.position.set(q.x,walkY(q.x,q.z),q.z); state.vy=0; el("kara").style.opacity=0; ses("gicirti"); banner("Kafestesin","Biri gelip açana kadar bekle"); } else if(!aga) feed(`${ad} kafese kapatıldı`); break;
+  case "yakala": if(v){ v.durum=D.YAKALANDI; v.yara=v.sak=false; } if(beni||aga){ state.kav=0; document.body.classList.remove("kavrandi"); } if(beni){ state.yara=state.kok=0; state.sak=-1; document.body.classList.remove("sakli"); yakalandi(); } else { if(v&&v.k){ const p=v.k.g.position; ses("ciglik",p.x,p.z); burst(p.x,2,p.z,0x3a0606,26); } alertMsg(aga?`${ad} elinde`:`${ad} yakalandı`,"bad"); if(aga&&!cine.on&&v) agaAnBasla(v); shake=Math.max(shake,aga?.35:.1); } break;
+  case "kafes": if(v) v.durum=D.KAFES; if(beni){ const q=kafesler[m.k]; benDurum=D.KAFES; benKafes=m.k; state.yakala=0; yuzBitti(); document.body.classList.remove("yakala"); document.body.classList.add("tutsak"); player.position.set(q.x,walkY(q.x,q.z),q.z); state.vy=0; el("kara").style.opacity=0; state.kafesAn=KAFES_AN; state.kafesF=[m.fx??q.x,m.fz??q.z,m.k]; ses("kepenk",q.x,q.z); } else { if(m.fx!==undefined) burst(m.fx,2,m.fz,0x050507,40); const q=kafesler[m.k]; if(q){ burst(q.x,2.5,q.z,0x050507,40); ses("kepenk",q.x,q.z); } if(!aga) feed(`${ad} kafese kapatıldı`); } break;
   case "birak": if(v) v.durum=D.SAG; if(beni){ benDurum=D.SAG; benKafes=-1; document.body.classList.remove("tutsak"); player.position.set(m.x,walkY(m.x,m.z),m.z); izleId=null; const k=V.get(m.kim); banner("Serbestsin",k?`${k.ad} seni çıkardı`:""); ses("gicirti"); } else feed(`${ad} kafesten çıktı`); break;
   case "gitti": if(v) v.durum=D.GITTI; if(beni){ state.yakala=0; yuzBitti(); document.body.classList.remove("yakala","tutsak"); benDurum=D.GITTI; el("kara").style.opacity=0; banner("Karabasan seni götürdü",izlenecek().length?"Arkadaşlarını izliyorsun":""); } else feed(`${ad} bir daha görülmedi`); break;
   case "kacti": if(v) v.durum=D.KACTI; if(beni){ state.kurtul=1.3; ses("kurtulus"); } else { feed(`${ad} tünele ulaştı`); } break;
   case "tut": burst(m.x,2,m.z,0x2a0505,18); if(beni){ state.tut=m.n; state.yavas=.7; shake=.4; ses("tutma"); korkut(false); alertMsg(`Tutuldun ${m.n}/${TUT_AZAMI}`,"bad"); } break;
   case "ele": burst(m.x,2,m.z,0x8a93a5,22); if(beni){ korkut(false); shake=.35; alertMsg("Uyurgezer seni ele verdi","bad"); } else ses("ciglik",m.x,m.z); break;
   case "iz": isikKolon.position.x=m.x; isikKolon.position.z=m.z; izT=4.5; alertMsg("Bir ses duydun"); ses("cinla"); break;
-  case "bul": { state.buldu=m.n; const q=items.find(q=>q.k===m.k); if(q){ scene.remove(q.g); disposeTree(q.g); items.splice(items.indexOf(q),1); } ses("bul",aga?m.x:undefined,m.z); burst(m.x,2,m.z,0xcdd8f2,20); if(aga) alertMsg(`${PARCA_AD[m.k]} bulundu`,"bad"); else banner(PARCA_AD[m.k],`${m.n}/${oyunN}`); break; }
+  case "bul": { state.buldu=m.n; state.bulunan.push(m.k); const q=items.find(q=>q.k===m.k); if(q){ scene.remove(q.g); disposeTree(q.g); items.splice(items.indexOf(q),1); } ses("bul",aga?m.x:undefined,m.z); burst(m.x,2,m.z,0xcdd8f2,20); if(aga) alertMsg(`${PARCA_AD[m.k]} bulundu`,"bad"); else { banner(`${PARCA_AD[m.k]} ${m.n}/${oyunN}`,PARCA_ANI[m.k]); bannerT=5; } break; }
   case "kacis": kacisKur(m); break;
-  case "dinle": if(aga) dinleT=3.6; else { alertMsg("Karabasan dinliyor, kıpırdama","bad"); ses("fisilti"); } break;
+  case "dinle": if(aga) dinleT=3.6; else { alertMsg("Karabasan dinliyor, kıpırdama","bad");  } break;
   case "fisek": ucanFisek(m); break;
   case "patla": ucanlar.forEach(u=>{ u.bitti=true; }); patla(...m.p); break;
   case "sersem": golem.stun=3.4; golem.mode="patrol"; ses("aga",golem.g.position.x,golem.g.position.z); if(aga){ alertMsg("Fişek gözünü kör etti","bad"); shake=.5; } else feed("Karabasan sersemledi"); break;
@@ -54,18 +54,18 @@ function olay(m){                                               // hakemden gele
 function oyunKur(m){
   sahneTemizle(); lobiTemizle(); sehirKur(m.s[0]|0,Math.max(60,Math.min(ARENA_MAX,+m.s[1]||92))); agaKim=m.aga; rol=m.aga===ben?"aga":"halk"; document.body.classList.toggle("aga",rol==="aga"); document.body.classList.add("oyunda");
   for(const [id,ad,kar,x,z] of m.o){ const v={id,ad,kar,rol:id===m.aga?"aga":"halk",durum:D.SAG,x,y:0,z,r:Math.PI,fener:true,kos:false,kafes:-1,kt:0,k:null,hiz:0}; V.set(id,v); if(v.rol==="halk"){ v.k=kisiYap(kar); v.k.g.position.set(x,walkY(x,z),z); if(id!==ben&&rol!=="aga"){ v.isim=yazi(ad); v.k.g.add(v.isim); } if(id===ben) v.k.fen.visible=false; } }
-  el("feed").replaceChildren(); dusKur(m); items=m.i.map(([k,x,z])=>kavanoz(k,x,z)); kafesler=m.k.map(([x,z,a])=>kafesYap(x,z,a)); [agaHedef.x,agaHedef.z,agaHedef.r]=m.a; agaHedef.y=0; golem.g.position.set(m.a[0],0,m.a[1]); golem.g.rotation.y=m.a[2]; golem.alive=golem.g.visible=true;
+  el("feed").replaceChildren(); finalKapat(); dusKur(m); items=m.i.map(([k,x,z])=>kavanoz(k,x,z)); kafesler=m.k.map(([x,z,a])=>kafesYap(x,z,a)); [agaHedef.x,agaHedef.z,agaHedef.r]=m.a; agaHedef.y=0; golem.g.position.set(m.a[0],0,m.a[1]); golem.g.rotation.y=m.a[2]; golem.alive=golem.g.visible=true;
   const b=V.get(ben); if(rol==="aga"){ player.position.set(m.a[0],walkY(...m.a),m.a[1]); camYaw=m.a[2]+Math.PI; gece.far=58; } else if(b){ player.position.set(b.x,walkY(b.x,b.z),b.z); camYaw=0; gece.far=46; }
   player.rotation.y=camYaw+Math.PI; camPitch=.3; hazirlik=HAZIRLIK; benDurum=b?D.SAG:D.GITTI; benKafes=-1; izleId=null; dinleCd=dinleT=vurCd=izT=0; kamSon.set(1e9,0,0); scene.fog.far=gece.far; hemi.intensity=rol==="aga"?.75:.34; hemi.color.setHex(rol==="aga"?0xffb49a:0xffeccc); dolunay.intensity=rol==="aga"?9:2; dolunay.distance=rol==="aga"?26:11;
   Object.assign(state,{running:true,paused:false,time:0,stamina:100,tired:false,vy:0,onGround:true,fener:rol!=="aga",fisilti:8}); for(const k in keys) keys[k]=false; joyReset(); ekranKapat(); lastT=performance.now();
   put("tA",rol==="aga"?"Vur":"Fişek"); el("tF").textContent=rol==="aga"?"Dinle":"Fener";
-  if(rol==="aga") banner("Karabasan sensin",`${oyunN} düş parçasını toplamadan hepsini bul`); else banner(SEHIR.ad,`${oyunN} düş parçasını bulun, tünel açılınca uyanın`);
-  feed(rol==="aga"?(TOUCH?"Süzülünce duvarlardan geçersin. Işık seni yavaşlatır.":"Q duvarlardan geçirir, E tuzak kurar, R öfkelendirir."):(TOUCH?"Işık ve koşu sesi onu çeker.":"Işık ve koşu sesi onu çeker. E ile dolaplara saklan.")); ses(rol==="aga"?"uyanis":"fisilti");
+  if(rol==="aga") banner("Karabasan sensin",`${oyunN} eşyayı bulmadan hepsini yakala`); else banner(SEHIR.ad,`Deniz'in ${oyunN} eşyasını bulun${state.jg?`, ${state.jg} jeneratörü çalıştırın`:""}`);
+  feed(rol==="aga"?(TOUCH?"Süzülünce duvarlardan geçersin. Işık seni yavaşlatır.":"Güçlerin sağ altta. Lanetle yavaşlat, beş metreden atıl."):(TOUCH?"Işık ve koşu sesi onu çeker.":"Işık ve koşu sesi onu çeker. E ile al, çalıştır, saklan.")); if(!opt.sfx&&!opt.mus) setTimeout(()=>alertMsg(TOUCH?"Ses kapalı. Menüdeki ses ayarından aç":"Ses kapalı. Açmak için M","bad"),1500); ses(rol==="aga"?"uyanis":"fisilti"); cineBasla();
 }
 function goruntuAl(m){
   hazirlik=m.h;
-  for(const [id,x,y,z,r,f,d,k,kt,b,sar] of m.p){ const v=V.get(id); if(!v) continue; Object.assign(v,{x,y,z,r,fener:!!(f&1),kos:!!(f&2),yara:!!(f&4),sak:!!(f&8),durum:d,kafes:k,kt}); if(id===ben){ elim=b; sarim=sar; benKt=kt; state.yara=f&4?1:0; } }
-  const a=m.a; agaHedef.x=a[0]; agaHedef.y=a[1]; agaHedef.z=a[2]; agaHedef.r=a[3]; golem.stun=a[5]; vurCd=a[6]; golem.golge=a[8]; golem.ofke=a[9]; gucCd=a[10]; if(m.j) m.j.forEach((ac,i)=>{ if(jenler[i]) jenler[i].ac=ac; }); if(agaKim===null) golem.mode=a[4]&&a[7]===ben?"chase":"patrol";
+  for(const [id,x,y,z,r,f,d,k,kt,b,sar,sec,can] of m.p){ const v=V.get(id); if(!v) continue; Object.assign(v,{x,y,z,r,fener:!!(f&1),kos:!!(f&2),yara:!!(f&4),sak:!!(f&8),durum:d,kafes:k,kt}); if(id===ben){ state.can=can??100; elim=b; if(sec!==undefined&&!(state.secT>0)) elimI=sec; sarim=sar; benKt=kt; state.yara=f&4?1:0; } }
+  const a=m.a; agaHedef.x=a[0]; agaHedef.y=a[1]; agaHedef.z=a[2]; agaHedef.r=a[3]; golem.stun=a[5]; vurCd=a[6]; golem.golge=a[8]; golem.ofke=a[9]; gucCd=a[10]; golem.gece=a[11]||0; golem.kav=a[12]??null; state.ara=m.ar||0; if(m.j) m.j.forEach((ac,i)=>{ if(jenler[i]) jenler[i].ac=ac; }); if(agaKim===null) golem.mode=a[4]&&a[7]===ben?"chase":"patrol";
   const var_=new Set(); for(const [id,x,z,r,mo,s] of m.n){ var_.add(id); let n=npcs.find(q=>q.id===id); if(!n){ const g=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(1.12); g.add(inner); scene.add(g); n={id,g,inner,t:Math.random()*9,...kisiGiydir(inner,mo&3)}; n.lL.rotation.x=.12; n.lR.rotation.x=-.1; g.position.set(x,walkY(x,z),z); npcs.push(n); } n.x=x; n.z=z; n.r=r; n.s=s; }
   for(let i=npcs.length-1;i>=0;i--) if(!var_.has(npcs[i].id)){ scene.remove(npcs[i].g); npcs.splice(i,1); }
   for(const [k,ac] of m.i){ const q=items.find(q=>q.k===k); if(q) q.ac=ac; } m.k.forEach((ac,i)=>{ if(kafesler[i]) kafesler[i].ac=ac; });
@@ -77,9 +77,9 @@ function patla(x,y,z){ for(const c of [0xffd27a,0xff5a30,0x8ab4ff]) burst(x,Math
 function updateUcan(dt){ for(let i=ucanlar.length-1;i>=0;i--){ const u=ucanlar[i]; if(u.bitti||ucur(u,dt)){ if(!u.bitti) patla(...u.p); scene.remove(u.m); ucanlar.splice(i,1); continue; } u.m.position.set(...u.p); u.m.rotation.x+=dt*14; } }
 const fisekHiz=()=>{ const f=[-Math.sin(camYaw)*Math.cos(camPitch-.3),Math.sin(.3-camPitch)+.14,-Math.cos(camYaw)*Math.cos(camPitch-.3)]; return f.map(q=>q*30); };
 function eylem(){                                                // sol tık / büyük düğme
-  if(!state.running||state.paused||state.yakala>0) return;
-  if(rol==="aga"){ if(golem.stun<=0&&hazirlik<=0) bildir({t:"vur",r:f2(camYaw+Math.PI)}); return; }
-  if(benDurum!==D.SAG){ izleSonraki(); return; } if(!elim.length||state.sak>=0){ ses("tik"); return; } const e=elim[0]; if(e!==0){ bildir({t:"kullan"}); return; }
+  if(!state.running||cine.on||state.paused||state.yakala>0) return;
+  if(rol==="aga"){ if(state.kav>0) return cirpin(); if(golem.stun>0) return silkin(); if(golem.stun<=0&&hazirlik<=0) bildir({t:"vur",r:f2(camYaw+Math.PI)}); return; }
+  if(benDurum!==D.SAG){ izleSonraki(); return; } const e=elim[elimI]; if(e==null||state.sak>=0){ ses("tik"); return; } if(e!==0){ bildir({t:"kullan"}); return; }
   const P=player.position; bildir({t:"kullan",p:[P.x+Math.cos(camYaw)*.5,P.y+2.9,P.z-Math.sin(camYaw)*.5].map(f2),v:fisekHiz().map(f2)});
 }
 function ikinci(){ if(!state.running||state.paused) return; if(rol==="aga"){ if(dinleCd<=0&&hazirlik<=0){ dinleCd=12; bildir({t:"dinle"}); } } else if(benDurum===D.SAG) fener(); else izleSonraki(); }
@@ -110,20 +110,22 @@ function yakalaKamera(){
 const _f=new THREE.Vector3(), _r=new THREE.Vector3(), mv=new THREE.Vector3(), _h=new THREE.Vector3(), _b=new THREE.Vector3(), _g=new THREE.Vector3(), kY=new Map();
 const don=(a,b,k)=>{ const d=b-a; return a+Math.atan2(Math.sin(d),Math.cos(d))*k; };
 function hareket(dt){
-  const P=player.position, aga=rol==="aga"; if(!aga&&state.sak>=0){ state.hiz=0; state.kosuyor=false; state.stamina=Math.min(100,state.stamina+dt*20); return; } _f.set(-Math.sin(camYaw),0,-Math.cos(camYaw)); _r.set(-_f.z,0,_f.x); mv.set(0,0,0);
-  if(!state.paused){ if(keys.KeyW||keys.ArrowUp) mv.add(_f); if(keys.KeyS||keys.ArrowDown) mv.sub(_f); if(keys.KeyD||keys.ArrowRight) mv.add(_r); if(keys.KeyA||keys.ArrowLeft) mv.sub(_r); }
+  const P=player.position, aga=rol==="aga"; if(aga&&state.agaAn){ state.hiz=0; return; } if(!aga&&state.sak>=0){ state.hiz=0; state.kosuyor=false; state.stamina=Math.min(100,state.stamina+dt*20); return; } _f.set(-Math.sin(camYaw),0,-Math.cos(camYaw)); _r.set(-_f.z,0,_f.x); mv.set(0,0,0);
+  if(!state.paused&&!cine.on){ if(keys.KeyW||keys.ArrowUp) mv.add(_f); if(keys.KeyS||keys.ArrowDown) mv.sub(_f); if(keys.KeyD||keys.ArrowRight) mv.add(_r); if(keys.KeyA||keys.ArrowLeft) mv.sub(_r); }
   const an=joy.id!==null?Math.min(1,Math.hypot(joy.x,joy.y)):1; if(joy.id!==null){ mv.addScaledVector(_f,-joy.y); mv.addScaledVector(_r,joy.x); }
   const var_=mv.lengthSq()>.0001, ister=(keys.ShiftLeft||keys.ShiftRight||joy.run)&&var_; let hiz=0; if(var_) mv.normalize();
   if(aga){                                                       // yürüyen insandan hızlı, koşandan yavaş; hamlede öne atılır
-    state.kosuyor=false; if(golem.stun<=0&&hazirlik<=0) hiz=agaHedef.vur>.2?13.5:(vurCd>0?3.6:(10.4+2*state.buldu/oyunN)*agaHizK(P.x,P.z,golem.ofke))*(var_?an:0); if(agaHedef.vur>.2){ if(!var_) mv.copy(_f); V.forEach(v=>{ if(v.k&&v.durum===D.SAG&&v.k.g.position.distanceTo(P)<2.6) hiz=0; }); }
+    state.kosuyor=false; if(golem.stun<=0&&hazirlik<=0) hiz=agaHedef.vur>.12?21:(vurCd>0?3.6:(10.4+2*state.buldu/oyunN)*agaHizK(P.x,P.z,golem.ofke))*(var_?an:0); if(agaHedef.vur>.12){ if(!var_) mv.copy(_f); V.forEach(v=>{ if(v.k&&v.durum===D.SAG&&v.k.g.position.distanceTo(P)<2.6) hiz=0; }); }
   } else {
-    if(state.tired&&state.stamina>=35) state.tired=false; const k=ister&&!state.tired&&state.stamina>0; state.stamina=k?Math.max(0,state.stamina-dt*28):Math.min(100,state.stamina+dt*(var_?14:24)); if(k&&state.stamina<=0){ state.tired=true; ses("nefes"); }
-    state.kosuyor=k; hiz=(var_?(k?15:8.5*an):0)*(state.yavas>0?.5:1)*(state.yara?.82:1)*(state.kok>0?0:1);
+    if(state.tired&&state.stamina>=35) state.tired=false; const k=ister&&!state.tired&&state.stamina>0&&!(state.lanet>0); state.stamina=k?Math.max(0,state.stamina-dt*(state.boost>0?0:28)):Math.min(100,state.stamina+dt*(var_?14:24)); if(k&&state.stamina<=0){ state.tired=true;  }
+    state.kosuyor=k; hiz=(var_?(k?15:8.5*an):0)*(state.boost>0?1.45:1)*(state.yavas>0?.5:1)*(state.yara?.82:1)*(state.kok>0?0:1);
   }
-  const fT=baseFov+(state.kosuyor?(camera.aspect<1?5:8):0); if(Math.abs(camera.fov-fT)>.05){ camera.fov+=(fT-camera.fov)*Math.min(1,dt*6); camera.updateProjectionMatrix(); }
-  if(aga&&state.golge>0){ state.golge-=dt; if(!var_) mv.copy(_f); const s=ARENA-6; hiz=17; P.x=Math.max(-s,Math.min(s,P.x+mv.x*17*dt)); P.z=Math.max(-s,Math.min(s,P.z+mv.z*17*dt)); if(state.golge<=0){ state.golge=0; bosla(P,1.25); } }
-  else if(hiz) moveWithCollision(P,mv.x*hiz*dt,mv.z*hiz*dt,aga?1.2:.7); if(aga) tuzIt(P,tuzlar); if(hiz) player.rotation.y=don(player.rotation.y,Math.atan2(mv.x,mv.z),Math.min(1,dt*12));
-  if(!aga&&keys.Space&&state.onGround&&!state.paused&&state.kok<=0){ state.vy=11.5; state.onGround=false; ses("zipla"); }
+  const fT=baseFov+(state.kosuyor?(camera.aspect<1?5:8):0)+(state.fovK||0); if(Math.abs(camera.fov-fT)>.05){ camera.fov+=(fT-camera.fov)*Math.min(1,dt*6); camera.updateProjectionMatrix(); }
+  // süzülme: baktığın yöne uçar; kamera yukarı bakarsa yükselir, aşağı bakarsa alçalır, Space ekstra yükseltir
+  if(aga&&state.golge>0){ state.golge-=dt; if(!var_) mv.copy(_f); const s=ARENA-6; hiz=17; P.x=Math.max(-s,Math.min(s,P.x+mv.x*17*dt)); P.z=Math.max(-s,Math.min(s,P.z+mv.z*17*dt)); const zm=walkY(P.x,P.z), dik=Math.max(-1,Math.min(1,-(camPitch-.3)/.75))*14+(keys.Space?8:0); P.y=Math.max(zm,Math.min(zm+30,P.y+dik*dt)); state.vy=0; state.onGround=P.y<=zm+.01; if(state.golge<=0){ state.golge=0; bosla(P,1.25); } }
+  else if(hiz){ const y0=P.y; if(aga) P.y=Math.min(P.y,walkY(P.x,P.z)); moveWithCollision(P,mv.x*hiz*dt,mv.z*hiz*dt,aga?.95:.6); P.y=y0; }       // Karabasan inerken engellerin üstünden kayıp içlerine düşmesin
+  if(aga&&!(state.golge>0)&&blocked(P.x,P.z,.4)) bosla(P,1.25); if(aga) tuzIt(P,tuzlar); if(hiz) player.rotation.y=don(player.rotation.y,Math.atan2(mv.x,mv.z),Math.min(1,dt*12));
+  if((!aga||!(state.kav>0)&&!(state.golge>0)&&hazirlik<=0&&!(golem.stun>0))&&keys.Space&&state.onGround&&!state.paused&&!cine.on&&state.kok<=0){ state.vy=11.5; state.onGround=false; ses("zipla"); }
   state.vy-=28*dt; P.y+=state.vy*dt; const y=aga?walkY(P.x,P.z):floorAt(P.x,P.z,.7,P.y); if(P.y<=y||state.onGround&&P.y-y<.25){ if(!state.onGround) ses("kon"); P.y=y; state.vy=0; state.onGround=true; } else state.onGround=false;
   if(hiz&&state.onGround&&!aga){ const ad=Math.floor(state.time*(state.kosuyor?16:10)/Math.PI); if(ad!==state.adim){ state.adim=ad; ses("adim"); } }
   state.hiz=hiz;
@@ -144,10 +146,10 @@ function kisiler_(dt,gorunur){
     if(benim&&benDurum===D.SAG){ const ox=p.x, oz=p.z; p.copy(P); g.rotation.y=player.rotation.y; h=state.hiz||0; v.fener=state.fener; v.y=P.y; }
     else { const a=1-Math.exp(-dt*13), ox=p.x, oz=p.z; if(Math.hypot(v.x-p.x,v.z-p.z)>9) p.set(v.x,Math.max(v.y,walkY(v.x,v.z)),v.z); else { p.x+=(v.x-p.x)*a; p.z+=(v.z-p.z)*a; p.y+=(Math.max(v.y,walkY(v.x,v.z))-p.y)*a; } v.hiz=v.hiz*.8+.2*Math.hypot(p.x-ox,p.z-oz)/Math.max(dt,.001); h=v.hiz<.6?0:v.hiz; const yon=h>1.2?Math.atan2(p.x-ox,p.z-oz):v.r+Math.PI; g.rotation.y=don(g.rotation.y,yon,Math.min(1,dt*10)); }
     const var_=v.durum===D.SAG||v.durum===D.KAFES||v.durum===D.YAKALANDI; g.visible=var_&&!(v.sak&&v.durum===D.SAG)&&!(benim&&(!gorunur||state.yakala>0)); if(!var_) return;
-    k.t+=dt*(h>11?1.55:1); const hava=p.y>floorAt(p.x,p.z,.7,p.y+.1)+.35; if(hava){ k.lL.rotation.x=-.9; k.lR.rotation.x=.5; k.aL.rotation.x=-2.2; k.aR.rotation.x=-1.6; } else animateLimbs(k,h>11?h*.45:h,k.t); k.inner.rotation.x=v.durum===D.YAKALANDI?-.35:h>11?.16:0; k.inner.position.y=h&&!hava?Math.abs(Math.sin(k.t*10))*.1:0;
+    k.t+=dt*(h>11?1.55:1); const hava=p.y>floorAt(p.x,p.z,.7,p.y+.1)+.35; if(hava){ k.lL.rotation.x=-.9; k.lR.rotation.x=.5; k.aL.rotation.x=-2.2; k.aR.rotation.x=-1.6; } else animateLimbs(k,h>11?h*.45:h,k.t); k.inner.rotation.x=v.durum===D.YAKALANDI?-.35:h>11?.16:0; k.inner.position.y=h&&!hava?Math.abs(Math.sin(k.t*10))*.1:0; if(v.vurT>0){ v.vurT-=dt; k.inner.rotation.x=-.7*v.vurT/.4; }
     if(v.fener&&v.durum===D.SAG&&!hava) k.aR.rotation.x=-1.25; if(v.atT>0){ v.atT-=dt; k.aR.rotation.x=-2.6+(.25-v.atT)*10; } if(v.durum===D.KAFES){ k.aL.rotation.x=k.aR.rotation.x=-1.5+Math.sin(k.t*9)*.18; }
     const isik=v.fener&&v.durum===D.SAG&&!v.sak; k.fen.visible=isik&&!benim; if(!benim){ k.fen.rotation.y=don(k.fen.rotation.y,v.r+Math.PI-g.rotation.y,1); const d=p.distanceTo(P); if(isik&&d<yd){ yd=d; yakinF=v; } if(v.isim){ v.isim.material.opacity=v.durum===D.KAFES?.9:Math.max(0,Math.min(.75,(40-d)/20)); } }
-    if(aga){ if(!k.sil){ k.sil=new THREE.Mesh(new THREE.CapsuleGeometry(.42,1.9,4,10),siluet); k.sil.position.y=1.6; k.sil.renderOrder=7; g.add(k.sil); } k.sil.visible=dinleT>0&&dinleT<2.6&&v.hiz>1&&v.durum===D.SAG&&p.distanceTo(P)<48; }
+    if(aga){ if(!k.sil){ const l=[]; k.inner.traverse(m=>{ if(m.isMesh&&!m.material.transparent) l.push(m); }); k.sil=l.map(m=>{ const s=new THREE.Mesh(m.geometry,siluet); s.renderOrder=7; s.visible=false; m.add(s); return s; }); } const gc=golem.gece>0, gor=(dinleT>0&&dinleT<3.1||gc)&&v.durum===D.SAG&&!v.sak&&p.distanceTo(P)<(gc?70:48), mat=v.hiz>1||gc?siluet:siluetS; for(const s of k.sil){ s.visible=gor; s.material=mat; } }
   });
   const I=yakinF?520*Math.min(1,(32-yd)/8):0; spot2.intensity+=(I-spot2.intensity)*Math.min(1,dt*14); if(yakinF){ const p=yakinF.k.g.position, r=yakinF.r; spot2.position.set(p.x-Math.sin(r)*.9,p.y+2.7,p.z-Math.cos(r)*.9); spot2.target.position.set(p.x-Math.sin(r)*14,p.y+1,p.z-Math.cos(r)*14); }
   for(const n of npcs){ const p=n.g.position, a=1-Math.exp(-dt*12), ox=p.x, oz=p.z; p.x+=(n.x-p.x)*a; p.z+=(n.z-p.z)*a; p.y=walkY(p.x,p.z); n.g.rotation.y=don(n.g.rotation.y,n.r,Math.min(1,dt*9)); n.t+=dt; if(n.s) animateLimbs(n,7,n.t); }
@@ -156,7 +158,7 @@ function agaCiz(dt,gorunur){
   const g=golem.g, p=g.position, aga=rol==="aga"; golem.t+=dt; agaHedef.vur=Math.max(0,agaHedef.vur-dt); if(state.yakala>0) return; let h;
   if(aga){ p.copy(player.position); g.rotation.y=don(g.rotation.y,agaHedef.vur>0?camYaw+Math.PI:player.rotation.y,Math.min(1,dt*14)); h=state.hiz||0; g.visible=gorunur; golem.stun=Math.max(0,golem.stun-dt); }
   else { const a=1-Math.exp(-dt*12), ox=p.x, oz=p.z; if(Math.hypot(agaHedef.x-p.x,agaHedef.z-p.z)>14) p.set(agaHedef.x,0,agaHedef.z); p.x+=(agaHedef.x-p.x)*a; p.z+=(agaHedef.z-p.z)*a; p.y=walkY(p.x,p.z); g.rotation.y=don(g.rotation.y,agaHedef.r,Math.min(1,dt*10)); golem.hiz=(golem.hiz||0)*.8+.2*Math.hypot(p.x-ox,p.z-oz)/Math.max(dt,.001); h=golem.hiz<.5?0:golem.hiz; g.visible=true;
-    if(agaKim!==null&&benDurum===D.SAG){ const d=p.distanceTo(player.position); const gor=d<22&&state.sak<0&&!(golem.golge>0)&&clearLine(p.x,p.z,player.position.x,player.position.z,0,3); if(gor&&golem.mode!=="chase"){ ses("gerilim"); } golem.gorT=gor?2:(golem.gorT||0)-dt; golem.mode=golem.gorT>0?"chase":"patrol"; } }     // Ağa bir oyuncuysa müziği yakınlık sürer
+    if(agaKim!==null&&benDurum===D.SAG){ const d=p.distanceTo(player.position); const gor=d<22&&state.sak<0&&!(golem.golge>0)&&clearLine(p.x,p.z,player.position.x,player.position.z,0,3); if(gor&&golem.mode!=="chase"){  } golem.gorT=gor?2:(golem.gorT||0)-dt; golem.mode=golem.gorT>0?"chase":"patrol"; } }     // Ağa bir oyuncuysa müziği yakınlık sürer
   animateLimbs(golem,h,golem.t*.7); golem.inner.rotation.z=golem.stun>0?Math.sin(golem.t*30)*.12:0; if(agaHedef.vur>0) golem.aR.rotation.x=agaHedef.vur>.22?-2.9:-2.9+(.22-agaHedef.vur)*12;
   state.agaAdim-=dt; if(h>1&&state.agaAdim<=0){ state.agaAdim=h>8?.34:.62; ses("agaAdim",p.x,p.z); }
 }
@@ -171,21 +173,21 @@ function cevre(dt){                                              // fener, parç
     if(!aga){ q.ping-=dt; if(q.ping<=0){ q.ping=1.1+d*.05; if(d<46) ses("cinla",q.x,q.z); } if(sag&&q.ac>0&&d<2.8) acilan=[PARCA_AD[q.k],q.ac]; } }
   kafesler.forEach((q,i)=>{ const o=[...V.values()].find(v=>v.durum===D.KAFES&&v.kafes===i), d=Math.hypot(q.x-P.x,q.z-P.z); q.alev.visible=!!o; q.alev.scale.set(1+.25*Math.random(),1.7+.6*Math.random(),1); if(o) isikKoy(q.x,4.6,q.z,d); if(o&&o.id===ben) acilan=q.ac>0?["Kafes açılıyor",q.ac]:null; else if(o&&sag&&!aga&&q.ac>0&&d<3.8) acilan=[o.ad+" çıkarılıyor",q.ac];
     if(o&&!aga){ q.ping=(q.ping||0)-dt; if(q.ping<=0){ q.ping=3.4+Math.random()*2; ses("kepenk",q.x,q.z); } } });
-  jenler.forEach(q=>{ if(!acilan&&!aga&&sag&&q.d===0&&q.ac>0&&Math.hypot(q.x-P.x,q.z-P.z)<3.2) acilan=["Jeneratör",q.ac]; }); if(!acilan&&sag&&!aga&&sarim>0) acilan=["Yaran sarılıyor",sarim];
+  jenler.forEach(q=>{ if(!acilan&&(aga?q.d===1:sag&&q.d===0)&&q.ac>0&&Math.hypot(q.x-P.x,q.z-P.z)<4.4) acilan=[aga?"Susturuluyor":"Jeneratör",q.ac]; }); if(aga&&state.ara>0) acilan=["Aranıyor",state.ara]; if(!acilan&&sag&&!aga&&sarim>0) acilan=["Yaran sarılıyor",sarim];
   mumIsik.intensity=40*Math.min(1,Math.max(0,(ISIK_UZAK-en)/10)); el("alma").classList.toggle("on",!!acilan); if(acilan){ put("almaA",acilan[0]); put("almaY","%"+Math.floor(Math.min(1,acilan[1])*100)); el("almaB").style.transform=`scaleX(${Math.min(1,acilan[1])})`; }
   if(aga){ dinleCd=Math.max(0,dinleCd-dt); dinleT=Math.max(0,dinleT-dt); rippleT-=dt; if(rippleT<=0){ rippleT=.42; V.forEach(v=>{ if(v.k&&v.durum===D.SAG&&v.kos){ const p=v.k.g.position; if(p.distanceTo(P)<44) halka(p.x,p.z,3.4,.8,0xd8301a); } }); } }
   if(state.kacis){ state.kacT+=dt; let y=99; npcs.forEach(n=>{ y=Math.min(y,n.g.position.distanceTo(P)); }); state.gerilim=sag&&!aga?Math.min(1,.45+Math.max(0,1-Math.min(y,gd)/18)*.4+(state.tut||0)*.12):.4; const at=.5+.5*Math.sin(state.kacT*(5+state.gerilim*4)); scene.fog.far=gece.far-6-8*state.gerilim-3*at; scene.fog.color.setRGB(.045+.05*at*state.gerilim,.004,.006); scene.background.copy(scene.fog.color); hemi.color.setHex(0xff5040); hemi.intensity=(aga?.5:.3)+.14*at; tunel.halka.forEach((h,i)=>h.scale.setScalar(1+.05*Math.sin(state.kacT*4-i*.8))); if(sag&&!aga) shake=Math.max(shake,.03+.06*Math.max(0,state.gerilim-.6)); }
   izT=Math.max(0,izT-dt); const td=state.kacis?Math.hypot(tunel.x-P.x,tunel.z-P.z):0; isikKolon.visible=state.kacis||izT>0; isikKolon.material.color.setHex(state.kacis?0xffe2a8:0xff3a20); isikKolon.material.opacity=state.kacis?.3*Math.min(1,Math.max(0,(td-14)/16)):.35*Math.min(1,izT); if(state.kacis){ isikKolon.position.x=tunel.x; isikKolon.position.z=tunel.z; }
 }
 function update(dt){
-  state.time+=dt; hazirlik=Math.max(0,hazirlik-dt); state.yavas=Math.max(0,state.yavas-dt);
+  state.time+=dt; hazirlik=Math.max(0,hazirlik-dt); state.yavas=Math.max(0,state.yavas-dt); state.secT=Math.max(0,(state.secT||0)-dt); state.lanet=Math.max(0,(state.lanet||0)-dt);
   if(TOUCH) updateLook(dt); const aga=rol==="aga", P=player.position;
   if(state.running){
     if(state.kurtul>0){ state.kurtul-=dt; const k=el("kara").style; k.background="#fffaf0"; k.opacity=Math.min(1,(1.3-state.kurtul)*1.3); if(state.kurtul<=0){ benDurum=D.KACTI; k.opacity=0; k.background="#000"; banner("Kurtuldun",izlenecek().length?"Arkadaşlarını izliyorsun":""); } }
-    else if(aga||benDurum===D.SAG) hareket(dt);
+    else if(aga||benDurum===D.SAG&&!(state.kav>0)) hareket(dt);
     else if(benDurum!==D.KAFES&&benDurum!==D.YAKALANDI){ let v=V.get(izleId); if(!v||v.durum!==D.SAG||!v.k){ const l=izlenecek(); v=l[0]; izleId=v?v.id:null; } if(v){ const p=v.k.g.position; if(p.distanceTo(P)>12) P.copy(p); else P.lerp(p,1-Math.exp(-dt*10)); } state.hiz=0; state.kosuyor=false; }
-    yaymaT-=dt; if(yaymaT<=0&&(aga||benDurum===D.SAG)){ yaymaT=1/15; bildir({t:"p",x:f2(P.x),y:f2(P.y),z:f2(P.z),r:f2(aga?camYaw+Math.PI:camYaw),k:state.kosuyor?1:0,f:state.fener?1:0,n:state.nt?1:0}); }
-    const gor=kamera(dt); kisiler_(dt,gor); agaCiz(dt,gor); cevre(dt); dusGuncelle(dt); korkGuncelle(dt); if(state.yakala>0){ state.yakala=Math.max(.001,state.yakala-dt); yakalaKamera(); }
+    yaymaT-=dt; if(yaymaT<=0&&(aga||benDurum===D.SAG)){ yaymaT=1/15; bildir({t:"p",x:f2(P.x),y:f2(P.y),z:f2(P.z),r:f2(aga?camYaw+Math.PI:camYaw),k:state.kosuyor?1:0,f:state.fener?1:0,n:state.nt?1:0,e:keys.KeyE&&state.et&&state.et[0]&&!state.paused?[state.et[0],state.et[1]]:0}); }
+    const gor=kamera(dt); kisiler_(dt,gor); agaCiz(dt,gor); cevre(dt); dusGuncelle(dt); korkGuncelle(dt); geceGuncelle(dt); cineKamera(dt); if(state.yakala>0){ state.yakala=Math.max(.001,state.yakala-dt); yakalaKamera(); }
   } else lobiSahne(dt);
   karoAyikla(dt); spits.forEach(sp=>sp.rotation.y+=dt*1.5); updateUcan(dt); updateParcacik(dt);
   if(bannerT>0){ bannerT-=dt; if(bannerT<=0) el("banner").style.opacity=0; } if(alertT>0){ alertT-=dt; if(alertT<=0) el("alert").className=""; }

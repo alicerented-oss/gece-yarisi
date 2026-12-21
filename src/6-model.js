@@ -90,7 +90,7 @@ const geceAga=(()=>{
   return {inner,lL:bacak(-1),lR:bacak(1),aL,aR,yuz};
 })();
 const GOZ=new THREE.MeshStandardMaterial({color:0x1a0a08,roughness:.08,defines:{STANDARD:"",CANLI:""}}); agaGoz.clear(); cene.clear(); geceAga.inner.add(agaGoz,cene); cene.position.set(0,3.22,.3);
-for(const sx of [-1,1]) mesh(new THREE.SphereGeometry(.011,10,8),kWhite,sx*.12,3.285,.33,agaGoz).castShadow=false;                        // yalnız yüzü açılınca görünen iki nokta
+for(const sx of [-1,1]) mesh(new THREE.SphereGeometry(.014,10,8),kGlow,sx*.12,3.285,.33,agaGoz).castShadow=false;                        // yalnız yüzü açılınca görünen iki nokta
 { const q=beden(); q.ek(yuzYont(0xa7a39b,1,1.6),0,0,0,0,{s:[.5,.5,.5]}); const dis=beden();
   for(let i=0;i<11;i++){ const u=(i-5)/5; for(const ust of [1,0]) dis.ek(new THREE.ConeGeometry(.0115+.004*(i%2),.05+.022*(i*7%4),8),i%3?0xb9b3a4:0x6f675a,u*.1,ust?-.125-.035*u*u-.03:-.6+.05*u*u,(ust?.385:.245)-.07*u*u,{r:[ust?Math.PI+.1:-.2,0,u*.18+.16*Math.sin(i*5)]}); }
   mesh(q.bitir(),YAG,0,0,0,cene); mesh(dis.bitir(),YAG,0,0,0,cene); cene.traverse(o=>o.castShadow=false); }
@@ -122,7 +122,7 @@ function urkYer(on,yan){                                         // kameranın b
 }
 function urkBasla(tip){
   const P=player.position; let y=null; urk.u=0; urk.n=0; urk.tip="";
-  if(tip==="gozcu"){ for(const [a,b] of [[12,3],[12,4.5],[11,-5],[10,2.5],[13,1.5]]) if(y=urkYer(a,b)) break; if(!y) return false; golge.position.set(y[0],0,y[1]); golge.visible=true; ses("fisilti",y[0],y[1]); }
+  if(tip==="gozcu"){ for(const [a,b] of [[12,3],[12,4.5],[11,-5],[10,2.5],[13,1.5]]) if(y=urkYer(a,b)) break; if(!y) return false; golge.position.set(y[0],0,y[1]); golge.visible=true;  }
   else if(tip==="kosan"||tip==="kedi"){ const yon=Math.random()<.5?1:-1, u=tip==="kedi"?5.5:9.5; y=urkYer(u,yon*(tip==="kedi"?6:8)); const b=urkYer(u,-yon*(tip==="kedi"?6:8)); if(!y||!b||!clearLine(y[0],y[1],b[0],b[1],.2,1)) return false;
     const d=Math.hypot(b[0]-y[0],b[1]-y[1]); urk.dx=(b[0]-y[0])/d; urk.dz=(b[1]-y[1])/d; urk.son_u=d/(tip==="kedi"?13:17); const g=tip==="kedi"?kedi:golge; g.position.set(y[0],0,y[1]); g.rotation.y=Math.atan2(urk.dx,urk.dz); g.visible=true; ses(tip==="kedi"?"kedi":"irkil",y[0],y[1]); }
   else if(tip==="fener"){ if(!state.fener||!urkYer(3.6,2.1)) return false; urk.sonuk=1.5; ses("tik"); }
@@ -139,7 +139,7 @@ function updateUrk(dt,gd){
   else if(urk.tip==="fener"){                                     // fener söner, yandığında bir an önünde biri durur
     urk.sonuk=Math.max(0,1.5-u); if(u>=1.5&&!urk.n){ urk.n=1; const y=urkYer(3.6,2.1); if(!y||!state.fener){ urkBitir(); return; } golge.position.set(y[0],0,y[1]); golge.visible=true; spot.intensity=FENER; ses("irkil"); shake=.2; }
     if(urk.n){ bak(golge); golge.scale.setScalar(1+(u-1.5)*.35); if(u>2.15) urkBitir(); } }
-  else if(urk.tip==="adimlar"){ if(yuruyor&&u>urk.n*.42){ urk.n++; ses("tikirti",P.x+Math.sin(camYaw)*(6-u),P.z+Math.cos(camYaw)*(6-u)); } if(u>4.2||!yuruyor&&u>.8){ ses("nefes",P.x+Math.sin(camYaw)*2,P.z+Math.cos(camYaw)*2); urkBitir(); } }                       // arkandaki adımlar, durunca durur
+  else if(urk.tip==="adimlar"){ if(yuruyor&&u>urk.n*.42){ urk.n++; ses("tikirti",P.x+Math.sin(camYaw)*(6-u),P.z+Math.cos(camYaw)*(6-u)); } if(u>4.2||!yuruyor&&u>.8){  urkBitir(); } }                       // arkandaki adımlar, durunca durur
   else if(u>1) urkBitir();
 }
 const tunel={x:0,z:0,a:0,g:new THREE.Group(),halka:[]}, tunelIsik=new THREE.PointLight(0xfff0c8,0,46,1.1); tunelIsik.visible=false; tunelIsik.position.set(0,3,2.5);

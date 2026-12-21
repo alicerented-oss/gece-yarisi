@@ -1,7 +1,7 @@
 // ---------- Durum ----------
 const el=id=>document.getElementById(id);
 const put=(id,h)=>{ const e=el(id); if(e._h!==h){ e._h=h; e.textContent=h; } };
-const SURUM=2, AZAMI=6;
+const SURUM=6, AZAMI=6;
 // state: yalnız bu ekrandaki oyuncuya ait bilgiler. Ortak bilgiler (kim nerede, kaç düş parçası bulundu) ev sahibinden gelir.
 const state={korku:true,running:false,paused:false,time:0,yakala:0,kurtul:0,buldu:0,kacis:false,kacT:0,gerilim:0,fener:true,kosuyor:false,stamina:100,tired:false,vy:0,onGround:true,camDist:9,kamO:1,yavas:0,adim:0,sens:1,sak:-1,nefes:100,pil:100,kok:0,yara:0,golge:0,agaAdim:0,fisilti:6};
 const player=new THREE.Object3D();                              // kameranın bağlı olduğu nokta: ben ya da izlediğim kişi
@@ -26,8 +26,15 @@ function updateParcacik(dt){
     if(p.life<=0){ scene.remove(p.m); p.m.material.dispose(); if(p.m.geometry!==PGEO) p.m.geometry.dispose(); particles.splice(i,1); } }
 }
 let bannerT=0, alertT=0;
-function banner(t,sub=""){ const b=el("banner"); b.textContent=t; if(sub){ const m=document.createElement("small"); m.textContent=sub; b.append(m); } b.style.opacity=1; bannerT=2.8; }
-function alertMsg(t,kind=""){ const a=el("alert"); a.textContent=t; a.className="on "+kind; alertT=2.4; }
-function feed(t){ const f=el("feed"), d=document.createElement("div"); d.textContent=t; f.prepend(d); while(f.children.length>4) f.lastChild.remove(); setTimeout(()=>d.remove(),5500); }
+// ---------- Tuş çizimleri: yazılardaki tuşlar klavye tuşu gibi görünür; telefonda ekrandaki düğmenin adıyla yuvarlak çip olur ----------
+const TUS_RE=/(Sol tık|Sağ tık|Space|Shift|WASD|Esc|(?<![\p{L}\d])[EQFGRCM](?=['’]|\s|:|\.|,|$))/gu, TUS_DG={E:"tE",Q:"tQ",F:"tF",G:"tG",R:"tR",C:"tC","Sağ tık":"tC","Sol tık":"tA",Space:"tJ"};
+const kac=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+function tusDg(k){ const aga=rol==="aga"; if(!aga&&state.sak>=0&&(k==="Space"||k==="E")) return k==="E"?"Çık":"Nefes"; const b=TUS_DG[k]&&el(TUS_DG[k]), y=b&&b.textContent.trim(); if(y&&!/^\d+$/.test(y)) return y;
+  return ({E:aga?"Tuzak":"Eylem",Q:aga?"Süzül":"Değiş",F:aga?"Dinle":"Fener",G:"Gece",R:"Öfke",C:"Lanet","Sağ tık":"Lanet","Sol tık":aga?"Vur":"Eşya",Space:state.sak>=0?"Nefes":"Zıpla"})[k]; }
+function tusHTML(t){ return kac(t).replace(TUS_RE,k=>{ if(TOUCH){ const d=tusDg(k); return d?`<kbd class="dg">${kac(d)}</kbd>`:k; } return `<kbd${k.length>1?' class="gen"':""}>${k}</kbd>`; }); }
+function tusYaz(e,t){ if(typeof e==="string") e=el(e); const h=tusHTML(t); if(e._h!==h){ e._h=h; e.innerHTML=h; } }
+function banner(t,sub=""){ const b=el("banner"); b._h=null; b.textContent=t; if(sub){ const m=document.createElement("small"); m.innerHTML=tusHTML(sub); b.append(m); } b.style.opacity=1; bannerT=2.8; }
+function alertMsg(t,kind=""){ const a=el("alert"); a._h=null; a.innerHTML=tusHTML(t); a.className="on "+kind; alertT=2.4; }
+function feed(t){ const f=el("feed"), d=document.createElement("div"); d.innerHTML=tusHTML(t); f.prepend(d); while(f.children.length>4) f.lastChild.remove(); setTimeout(()=>d.remove(),5500); }
 function animateLimbs(o,speed,t){ const s=Math.sin(t*10)*Math.min(1,speed/4)*.7; o.lL.rotation.x=s; o.lR.rotation.x=-s; o.aL.rotation.x=-s; o.aR.rotation.x=s; }
 const keys={}, joy={id:null,x0:0,y0:0,x:0,y:0,run:false};
