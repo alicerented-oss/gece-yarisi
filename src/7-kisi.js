@@ -16,8 +16,8 @@ const HUNI=new THREE.ConeGeometry(3.4,15,28,1,true).translate(0,-7.5,0).rotateX(
 const mercek=()=>{ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:HALE,color:0xfff0d0,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})); s.scale.setScalar(1.1); return s; };
 
 function kisiYap(kar){                                          // bir mahallelinin görüntüsü
-  const K=KARAKTER[kar]||KARAKTER[0], g=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(1.14); g.add(inner); scene.add(g);
-  const u=kisiGiydir(inner,K.t,INSAN,kGoz,K.beden), fen=new THREE.Group(); fen.position.set(.42,2.55,.5); const h=new THREE.Mesh(HUNI,HUNI_M), m=mercek(); m.position.z=.25; fen.add(h,m); g.add(fen); h.frustumCulled=false;
+  const K=KARAKTER[kar]||KARAKTER[0], g=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(1.14); g.add(inner); g.scale.setScalar(IB); scene.add(g);
+  const u=kisiGiydir(inner,K.t,INSAN,kGoz,K.beden), fen=new THREE.Group(); fen.position.set(.42,2.55,.5); const h=new THREE.Mesh(HUNI,HUNI_M), m=mercek(); h.scale.setScalar(1/IB); m.scale.setScalar(1.1/IB*.6); m.position.z=.25; fen.add(h,m); g.add(fen); h.frustumCulled=false;
   return {g,inner,fen,huni:h,...u,t:Math.random()*5};
 }
 function yazi(text){ const s=label(text,0xd8d0be,.62,4.25); s.material.depthTest=false; s.material.fog=false; s.renderOrder=6; return s; }
@@ -25,7 +25,7 @@ function yazi(text){ const s=label(text,0xd8d0be,.62,4.25); s.material.depthTest
 // ---------- Kafes: yakalanan mahalleli buraya kapatılır ----------
 const DEMIR_K=new THREE.MeshStandardMaterial({color:0x2b2724,roughness:.55,metalness:.7,defines:{STANDARD:"",CANLI:""}}), PAS=new THREE.MeshStandardMaterial({color:0x3f2418,roughness:.9,defines:{STANDARD:"",CANLI:""}});
 function kafesYap(x,z,a){
-  const g=new THREE.Group(); g.position.set(x,walkY(x,z),z); g.rotation.y=a; const l=[], A=(geo,px,py,pz)=>{ geo.translate(px,py,pz); geo.deleteAttribute("uv"); l.push(geo.index?geo.toNonIndexed():geo); };
+  const g=new THREE.Group(); g.position.set(x,walkY(x,z),z); g.rotation.y=a; g.scale.setScalar(.5); const l=[], A=(geo,px,py,pz)=>{ geo.translate(px,py,pz); geo.deleteAttribute("uv"); l.push(geo.index?geo.toNonIndexed():geo); };
   for(let i=0;i<16;i++){ const b=i*Math.PI/8; A(C3(.045,.045,4.2,7),Math.cos(b)*1.5,2.2,Math.sin(b)*1.5); }
   for(const y of [.12,2.2,4.25]) A(new THREE.TorusGeometry(1.5,.075,8,32).rotateX(Math.PI/2),0,y,0);
   for(let i=0;i<8;i++){ const b=i*Math.PI/4; A(new THREE.CapsuleGeometry(.04,1.35,3,6).rotateZ(Math.PI/2-.62).rotateY(-b),Math.cos(b)*.76,4.75,Math.sin(b)*.76); }

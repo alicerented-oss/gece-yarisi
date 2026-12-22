@@ -27,7 +27,7 @@ function evBasla(){
   if(S.agaSec==="sira"){ if(oy.length>1){ const i=oy.findIndex(o=>o.id===S.sonAga); aga=S.sonAga===null?pickR(oy):oy[(i+1)%oy.length]; } }
   else if(S.agaSec!=="bot") aga=S.oy.get(S.agaSec)||null;
   if(aga&&oy.length<2) aga=null; S.sonAga=aga?aga.id:S.sonAga;
-  const A=S.ayar, N=S.n=A.n; sehirKur((Math.random()*2**31)|0,Math.min(ARENA_MAX,(oy.length<3?92:oy.length<5?108:124)+(N>10?20:N>5?10:0))); navTo(SEHIR.x,SEHIR.z,agaNav); const bas={x:SEHIR.x,z:SEHIR.z}; Object.assign(S,{faz:"oyun",buldu:0,t:0,items:[],kafes:[],npc:[],tunel:null,navT:0,bitT:0,sure:0,ucan:[],yer:[],tuzak:[],tuz:[],ipT:0,yak:0,yerT:40,no:0,jen:A.jen?SEHIR.jen.map(q=>({...q,d:0,t:0,ac:0,kap:0,gur:0,bir:false})):[]}); S.jg=Math.min(S.jen.length,oy.length<4?2:3); S.sure=A.cin?-CINE_T:0;
+  const A=S.ayar, N=S.n=A.n; sehirKur((Math.random()*2**31)|0,Math.min(ARENA_MAX,(oy.length<3?92:oy.length<5?108:124)+(N>10?20:N>5?10:0))); navTo(SEHIR.x,SEHIR.z,agaNav); const bas={x:SEHIR.x,z:SEHIR.z}; Object.assign(S,{faz:"oyun",buldu:0,t:0,items:[],kafes:[],npc:[],tunel:null,navT:0,bitT:0,sure:0,ucan:[],yer:[],tuzak:[],tuz:[],ipT:0,yak:0,yerT:40,no:0,jen:A.jen?SEHIR.jen.map(q=>({...q,d:0,s:karisik5(),kim:null,gur:0})):[]}); S.jg=S.jen.length; S.sure=A.cin?-CINE_T:0;
   let k=0; for(const o of oy){ o.rol=o===aga?"aga":"halk"; o.oda=true; Object.assign(o,{durum:D.SAG,x:bas.x+((k%3)-1)*2.6,y:0,z:bas.z+Math.floor(k/3)*2.6,r:0,kos:false,fener:true,el:[0,null,null],sec:0,can:100,ist:null,gec:false,yara:0,sak:-1,ifsa:0,duy:0,sar:0,kok:0,nt:false,kt:0,kafes:-1,tut:0,pay:0,yak:0,gor:performance.now()}); if(o.rol==="halk") k++; }
   const cins=MALZEME.map((_,i)=>i).sort(()=>Math.random()-.5); for(let i=0;i<N;i++){ const y=bosYer([bas,...S.items],ARENA*.42*Math.sqrt(5/N)); S.items.push({k:cins[i],...y,ac:0}); }
   for(let i=0;i<4;i++){ const y=bosYer([bas,...S.items,...S.kafes],ARENA*.24,3.2); S.kafes.push({...y,a:Math.random()*7,ac:0}); }
@@ -128,11 +128,11 @@ function simule(dt){
   S.sure+=dt; const a=S.aga, h=halktan();
   if(a.kim!==null){ const o=S.oy.get(a.kim); a.hiz=Math.hypot(o.x-a.x,o.z-a.z)/Math.max(dt,.001); a.x=o.x; a.y=o.y; a.z=o.z; a.r=o.r; }
   a.stunCd=Math.max(0,a.stunCd-dt); a.rest=Math.max(0,a.rest-dt); a.ofke=a.stun>0?0:Math.max(0,a.ofke-dt); a.cd=a.cd.map(q=>Math.max(0,q-dt)); a.gece=S.faz==="kacis"?0:Math.max(0,a.gece-dt);
-  if(a.kav!==null){ const o=S.oy.get(a.kav); if(!o||o.durum!==D.SAG||!(o.kav>0)) a.kav=null; else if(a.stun>0) silk(o); else { o.kav-=dt; o.x=a.x+Math.sin(a.r)*1.6; o.z=a.z+Math.cos(a.r)*1.6; o.y=Math.min(1.6,o.y+dt*4); if(o.kav<=0){ o.y=0; if(a.kim!==null&&!o.bot&&o.kavN>a.kavN) silk(o); else yakala(o); } } }       // kavranan Space'e basar, Karabasan da bastırır: önce on ikiye varan kazanır. Süre dolarsa iki insandan önde olan kazanır, yoksa yakalanır
+  if(a.kav!==null){ const o=S.oy.get(a.kav); if(!o||o.durum!==D.SAG||!(o.kav>0)) a.kav=null; else if(a.stun>0) silk(o); else { o.kav-=dt; o.x=a.x+Math.sin(a.r)*1.1; o.z=a.z+Math.cos(a.r)*1.1; o.y=Math.min(.85,o.y+dt*2); if(o.kav<=0){ o.y=0; if(a.kim!==null&&!o.bot&&o.kavN>a.kavN) silk(o); else yakala(o); } } }       // kavranan Space'e basar, Karabasan da bastırır: önce on ikiye varan kazanır. Süre dolarsa iki insandan önde olan kazanır, yoksa yakalanır
   if(a.golge>0){ a.golge-=dt; if(a.golge<=0){ a.golge=0; a.rest=Math.max(a.rest,.5); if(a.kim===null) bosla(a,1.42); } }
   if(a.stun>0){ a.stun-=dt; a.vur=0; } else { if(a.kim===null&&S.sure>HAZIRLIK) agaBot(dt); if(a.vur>0){ a.vur-=dt; if(a.vur<=0){ a.vur=0; vurusBitir(); } } }
   for(const o of h){ o.pay=Math.max(0,o.pay-dt);
-    if(o.durum===D.YAKALANDI){ o.kt-=dt; o.x=a.x+Math.sin(a.r)*1.5; o.z=a.z+Math.cos(a.r)*1.5; o.y=Math.min(2.6,o.y+dt*2.5); if(o.kt<=0) hapset(o); }
+    if(o.durum===D.YAKALANDI){ o.kt-=dt; o.x=a.x+Math.sin(a.r)*1; o.z=a.z+Math.cos(a.r)*1; o.y=Math.min(1.2,o.y+dt*1.2); if(o.kt<=0) hapset(o); }
     else if(o.durum===D.KAFES){ o.kt-=dt; if(o.kt<=0){ o.durum=D.GITTI; o.kafes=-1; yay({t:"gitti",o:o.id}); } }
     else if(o.durum===D.SAG&&S.tunel&&uz(o,S.tunel)<2.9){ o.durum=D.KACTI; yay({t:"kacti",o:o.id}); } }
   for(let i=S.ucan.length-1;i>=0;i--){ const q=S.ucan[i]; if(ucur(q,dt)){ S.ucan.splice(i,1); if(Math.hypot(q.p[0]-a.x,q.p[2]-a.z)<3.4&&q.p[1]<8) fisekVurdu(); } else if(Math.hypot(q.p[0]-a.x,q.p[2]-a.z)<1.9&&q.p[1]<7.5&&!(a.golge>0)){ S.ucan.splice(i,1); yay({t:"patla",p:q.p.map(f2)}); fisekVurdu(); } }
@@ -150,6 +150,12 @@ function simule(dt){
 // ---------- Düşün kuralları: nefes, sargı, yerdeki eşyalar, tuzaklar, jeneratörler ----------
 const tutan=(s,t,i,q,r)=>s.filter(o=>o.ist&&o.ist[0]===t&&o.ist[1]===i&&o.sak<0&&uz(o,q)<r&&o.y<3), elde=(id,t,i)=>{ const e=(S.oy.get(id)||{}).ist; return !!e&&e[0]===t&&e[1]===i; };      // E'ye basılı tutanlar
 function ipucu(q,r){ q.ip=r?1:2; const a=Math.random()*7, d=r*.55*Math.random(); yay({t:"ipucu",k:q.k,x:f2(q.x+Math.sin(a)*d),z:f2(q.z+Math.cos(a)*d),r}); }       // r: arama çemberi, 0 ise tam yeri
+// Jeneratör şalterleri: açan oyuncu için karışır, beşi de kalkınca jeneratör sürekli çalışır
+const SABOTAJ_T=2.2, karisik5=()=>{ const s=[1,1,1,1,1], n=1+Math.floor(Math.random()*4); for(const k of [0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,n)) s[k]=0; return s; };
+function sartel(i,k){ const q=S.jen[i]; if(!q||q.d!==0||!(k>=0&&k<5)) return; q.s[k]^=1;
+  if(!q.s.every(Boolean)) return yay({t:"sartel",i,s:q.s});
+  q.d=1; q.kim=null; q.gur=9; S.yak++; yay({t:"jen",i,d:1,n:S.yak}); iz(q.x,q.z); const y=S.items.filter(p=>p.ip!==2).sort((a,b)=>uz(a,q)-uz(b,q))[0]; if(y) ipucu(y,0);
+  if(S.faz==="oyun"&&S.buldu>=S.n&&S.yak>=S.jg) kacisEv(); }
 function dusAdim(dt){
   if(S.faz==="oyun"&&S.sure>0&&S.items.length){ S.ipT+=dt; const az=S.items.length<3, q=S.items.find(q=>!q.ip)||(az?S.items.find(q=>q.ip===1):null); if(q&&S.ipT>(az?25:100)){ S.ipT=0; ipucu(q,q.ip?0:24); } }       // uzun süre bulunamazsa ya da sona iki tane kalınca
   if(S.aga.kim!==null){ const a=S.aga, e=(S.oy.get(a.kim)||{}).ist, q=e&&e[0]===6?SEHIR.sakla[e[1]]:null; if(!q||uz(a,q)>4.6||a.stun>0||a.golge>0||a.rest>0||S.sure<HAZIRLIK){ a.ara=0; if(!e) a.bakti=-1; } else if(a.bakti!==e[1]&&(a.ara+=dt/.9)>=1){ a.ara=0; a.bakti=e[1]; const o=halktan().find(o=>o.sak===e[1]); if(o){ a.rest=2; darbe(o); } else { a.rest=.4; yay({t:"bosdolap",x:q.x,z:q.z}); } } }
@@ -160,16 +166,17 @@ function dusAdim(dt){
     for(let i=S.yer.length-1;i>=0;i--){ const q=S.yer[i]; if(!(o.ist&&o.ist[0]===5&&o.ist[1]===q.id)||uz(o,q)>2.6||q.e!==3&&!o.el.includes(null)) continue; S.yer.splice(i,1); if(q.e!==3) elKoy(o,q.e); yay({t:"al",id:q.id,o:o.id,e:q.e}); }
     for(let i=S.tuzak.length-1;i>=0;i--){ const q=S.tuzak[i]; if(uz(o,q)>1.25||o.y>.75||o.pay>0) continue; S.tuzak.splice(i,1); o.kok=KOK_T; yay({t:"tuzakbit",id:q.id,o:o.id}); iz(q.x,q.z); } }
   if(S.ayar.esy&&(S.yerT-=dt)<=0){ S.yerT=38; if(S.yer.length<6+2*S.oy.size){ const q=yerEkle(); yay({t:"yer",q:[q.id,q.e,q.x,q.z]}); } }
-  S.jen.forEach((q,i)=>{ const koy=(d,t)=>{ q.d=d; q.t=t; q.ac=q.kap=0; if(d===1&&!q.bir){ q.bir=true; S.yak++; } yay({t:"jen",i,d,n:S.yak}); };
-    if(q.d===0){ const n=tutan(s,2,i,q,3.4).length; q.ac=n?q.ac+dt*(1+.4*(n-1))/3:Math.max(0,q.ac-dt*.4); if(q.ac>=1){ koy(1,JEN_T); q.gur=9; iz(q.x,q.z); const y=S.items.filter(p=>p.ip!==2).sort((a,b)=>uz(a,q)-uz(b,q))[0]; if(y) ipucu(y,0); if(!kac&&S.buldu>=S.n&&S.yak>=S.jg) kacisEv(); } }
-    else if(q.d===1){ q.t-=dt; if(!kac&&(q.gur-=dt)<=0){ q.gur=9; iz(q.x,q.z); } q.kap=uz(a,q)<4.4&&(a.kim===null||elde(a.kim,2,i))&&a.stun<=0&&a.golge<=0?q.kap+dt/1.6:0; if(q.t<=0||q.kap>=1) koy(2,24); }        // yanına varınca susturur
-    else if((q.t-=dt)<=0) koy(0,0); });
+  S.jen.forEach((q,i)=>{ if(q.d===1){ if(!kac&&(q.gur-=dt)<=0){ q.gur=9; iz(q.x,q.z); }       // çalışan jeneratör gürültüsüyle Karabasan'ı çeker; Karabasan yanında E basılı tutarsa sabote eder
+      q.kap=!kac&&uz(a,q)<4.4&&(a.kim===null||elde(a.kim,2,i))&&a.stun<=0&&a.golge<=0&&S.sure>HAZIRLIK?(q.kap||0)+dt/SABOTAJ_T:0;
+      if(q.kap>=1){ q.d=0; q.kap=0; q.s=karisik5(); q.kim=null; S.yak--; yay({t:"jen",i,d:0,n:S.yak,sab:1}); yay({t:"sartel",i,s:q.s}); } return; }
+    if(q.kim!==null&&!s.some(o=>o.id===q.kim&&uz(o,q)<4.5)) q.kim=null;
+    for(const o of s) if(o.bot&&o.ist&&o.ist[0]===2&&o.ist[1]===i&&uz(o,q)<3.4&&(o.sT=(o.sT||0)-dt)<=0){ o.sT=.75; const k=q.s.indexOf(0); if(k>=0) sartel(i,k); } });
 }
 // fişeğin uçuşu: hakemde ve her ekranda aynı hesap. Yere ya da duvara değince true döner
 function ucur(q,dt){ q.t+=dt; q.v[1]-=20*dt; for(let i=0;i<3;i++) q.p[i]+=q.v[i]*dt; return q.t>3||q.p[1]<.15||blocked(q.p[0],q.p[2],.05,q.p[1]); }
 const f2=v=>Math.round(v*100)/100;
 function goruntu(){ const a=S.aga; return {t:"s",h:f2(Math.max(0,HAZIRLIK-S.sure)),p:[...S.oy.values()].filter(o=>o.rol==="halk").map(o=>[o.id,f2(o.x),f2(o.y),f2(o.z),f2(o.r),(o.fener?1:0)|(o.kos?2:0)|(o.yara?4:0)|(o.sak>=0?8:0),o.durum,o.kafes,Math.ceil(o.kt),o.el,f2(o.sar),o.sec|0,Math.round(o.can??100)]),
-  a:[f2(a.x),f2(a.y),f2(a.z),f2(a.r),a.mod==="chase"?1:0,f2(a.stun),f2(a.rest),a.hedef??null,f2(a.golge),f2(a.ofke),a.cd.map(f2),f2(a.gece),a.kav],j:S.jen.map(q=>f2(q.d===1?q.kap:q.ac)),ar:f2(a.ara),n:S.npc.map(n=>[n.id,f2(n.x),f2(n.z),f2(n.r),n.m,n.s]),i:S.items.map(q=>[q.k,f2(q.ac)]),k:S.kafes.map(q=>f2(q.ac))}; }
+  a:[f2(a.x),f2(a.y),f2(a.z),f2(a.r),a.mod==="chase"?1:0,f2(a.stun),f2(a.rest),a.hedef??null,f2(a.golge),f2(a.ofke),a.cd.map(f2),f2(a.gece),a.kav],j:S.jen.map(q=>q.d===1?f2(q.kap||0):q.s.join("")),ar:f2(a.ara),n:S.npc.map(n=>[n.id,f2(n.x),f2(n.z),f2(n.r),n.m,n.s]),i:S.items.map(q=>[q.k,f2(q.ac)]),k:S.kafes.map(q=>f2(q.ac))}; }
 function evBitir(){
   const l=halktan(), k=l.filter(o=>o.durum===D.KACTI).length; S.faz="lobi";
   yay({t:"son",kazanan:k*2>=l.length&&k>0?"halk":"aga",l:l.map(o=>[o.id,o.ad,o.durum===D.KACTI?1:0]),aga:S.aga.kim!==null?(S.oy.get(S.aga.kim)||{}).ad||null:null,n:S.buldu,top:S.n,s:Math.max(0,Math.round(S.sure))}); botSil(); odaYay();
@@ -191,6 +198,9 @@ function isle(id,m){
     if(e===0){ const p=[0,1,2].map(i=>sayi(m.p&&m.p[i],-ARENA_MAX,ARENA_MAX)), v=[0,1,2].map(i=>sayi(m.v&&m.v[i],-60,60)); S.ucan.push({p:[...p],v:[...v],t:0}); yay({t:"fisek",o:id,p,v}); }
     else if(e===1){ S.tuz.push({x:o.x,z:o.z,t:10}); yay({t:"tuz",x:f2(o.x),z:f2(o.z)}); } else if(e===4) yolla(id,{t:"ilac",s:ILAC_T}); else if(e===5) yolla(id,{t:"icecek",s:ICECEK_T}); else { o.yara=o.sar=0; o.can=100; yay({t:"iyi",o:id,ben:1}); } }
   else if(m.t==="cevir"){ if(!o.el) return; if(Number.isInteger(m.i)&&m.i>=0&&m.i<EL_N) o.sec=m.i; else for(let k=1;k<=EL_N;k++){ const j=((o.sec|0)+k)%EL_N; if(o.el[j]!=null){ o.sec=j; break; } } }       // 1, 2, 3 yuvayı seçer; Q sıradaki dolu yuvaya geçer
+  else if(m.t==="jenAc"||m.t==="sartel"){ const q=S.jen[m.i|0]; if(!q||q.d!==0||o.rol!=="halk"||o.durum!==D.SAG||o.sak>=0||uz(o,q)>4.5) return;
+    if(m.t==="jenAc"){ if(q.kim===null||q.kim===id){ q.s=karisik5(); q.kim=id; } yay({t:"sartel",i:m.i|0,s:q.s}); } else sartel(m.i|0,m.k|0); }
+  else if(m.t==="jenKapa"){ const q=S.jen[m.i|0]; if(q&&q.kim===id) q.kim=null; }
   else if(m.t==="sak"){ if(o.rol!=="halk"||o.durum!==D.SAG||S.faz!=="oyun"||!S.ayar.sak) return; if(o.sak>=0) return sakBirak(o); const i=m.i|0, q=SEHIR.sakla[i]; if(!q||o.kok>0||uz(o,q)>4||halktan().some(p=>p.sak===i)) return;
     const gor=S.aga.kim===null&&agaGorur(o); o.gx=o.x; o.gz=o.z; o.sak=i; o.x=q.x; o.z=q.z; o.y=0; o.kos=o.fener=o.nt=false; o.duy=0; o.ifsa=gor?6:0; yay({t:"sak",o:id,i}); }       // girerken görülen saklanmış sayılmaz
   else if(m.t==="ayar"){ if(id===ben&&S.faz==="lobi"){ S.ayar=opt.ayar=ayarTemiz({...S.ayar,[m.k]:m.v}); saveOpt(); odaYay(); } }

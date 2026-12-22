@@ -30,7 +30,7 @@ function cineKamera(dt){                                         // kameranın v
   else if(i===4&&q){ const a=q.a+.32-.5*e, r=6.2-1.6*e; c.set(q.x+Math.sin(a)*r,2.3,q.z+Math.cos(a)*r); hx=q.x; hy=1.95; hz=q.z; guc_=70; }
   else { tunel.g.position.set(X,walkY(X,Z-5),Z-5); tunel.g.rotation.y=0; tunel.g.visible=true; tunelIsik.position.set(X,3.4,Z-2.5); tunelIsik.intensity=60; c.set(X+1.6*(1-e),2.8,Z+10-4*e); hy=3; hz=Z-5; guc_=30; }
   if(i===3||i===5) lambaI.forEach((l,k)=>{ if(i===5) l.intensity=0; });
-  camera.lookAt(hx,hy,hz); camera.updateProjectionMatrix(); spot.intensity=guc_; spot.position.copy(c); spot.position.y+=.5; spot.target.position.set(hx,hy,hz); spot.target.updateMatrixWorld(); spot2.intensity=0; mumIsik.intensity=i===2?18:0; if(i===2&&q) mumIsik.position.set(q.x,q.g.position.y+2,q.z); shake=0;
+  camera.lookAt(hx,hy,hz); camera.updateProjectionMatrix(); spot.intensity=guc_; spot.position.copy(c); spot.position.y+=.5; spot.target.position.set(hx,hy,hz); spot.target.updateMatrixWorld(); spot2.intensity=0; mumIsik.intensity=i===2?18:0; if(i===2&&q) mumIsik.position.set(q.x,q.g.position.y+1,q.z); shake=0;
 }
 el("cine").addEventListener("pointerdown",()=>{ cineBitir(true); if(!TOUCH) lockPointer(); });
 addEventListener("keydown",e=>{ if(cine.on&&(e.code==="Space"||e.code==="Enter")){ e.preventDefault(); cineBitir(true); } if(!el("final").hidden) finalKapat(); });
