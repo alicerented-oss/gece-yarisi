@@ -18,6 +18,12 @@ function ornekYukle(c){ AU.b={}; if(location.protocol==="file:") return; for(con
 function calB(k,t,v,o=AU.sfx,hiz=1){ const b=AU.b&&AU.b[k]; if(!b) return null; const q=AU.ctx.createBufferSource(), g=AU.ctx.createGain(); q.buffer=b; q.playbackRate.value=hiz*(.96+Math.random()*.08); g.gain.value=v; q.connect(g).connect(o); q.start(t); return q; }
 function motorSes(d){ const c=AU.ctx; if(!c||!AU.b||!AU.b.motor) return; if(!AU.mot){ const q=c.createBufferSource(), g=c.createGain(), f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=2200; q.buffer=AU.b.motor; q.loop=true; g.gain.value=0; q.connect(f).connect(g).connect(AU.sfx); q.start(); AU.mot={g,f}; }
   const v=state.running&&!state.paused&&d<40?1.1/(1+d*d/60):0; AU.mot.g.gain.setTargetAtTime(v,c.currentTime,.25); AU.mot.f.frequency.setTargetAtTime(600+2400/(1+d/6),c.currentTime,.3); }      // uzaklaştıkça boğuklaşır
+function suzulSes(d,x,z){                                         // Karabasan süzülürken: uğuldayan rüzgâr, ıslık gibi inleyen bir ses ve alttan hırıltı. d: uzaklık
+  const c=AU.ctx; if(!c) return; let q=AU.suz; if(!q){ if(d>=99) return; const sr=c.sampleRate, b=c.createBuffer(1,sr*5,sr), v=b.getChannelData(0); let s=0; for(let i=0;i<v.length;i++){ s=s*.94+(Math.random()*2-1)*.34; v[i]=s; } for(let i=0;i<sr*.5;i++){ const k=i/(sr*.5); v[i]=v[i]*Math.sqrt(k)+v[v.length-Math.floor(sr*.5)+i]*Math.sqrt(1-k); }
+    const n=c.createBufferSource(), g=c.createGain(), pan=c.createStereoPanner?c.createStereoPanner():c.createGain(); n.buffer=b; n.loop=true; n.loopEnd=4.5; g.gain.value=0; const kat=(tip,f,Q,gc,hz,der)=>{ const F=c.createBiquadFilter(), G=c.createGain(), l=c.createOscillator(), lg=c.createGain(); F.type=tip; F.frequency.value=f; F.Q.value=Q; G.gain.value=gc; l.frequency.value=hz; lg.gain.value=der; l.connect(lg).connect(F.frequency); l.start(); n.connect(F).connect(G).connect(g); return F; };
+    const f=kat("bandpass",430,1.1,1.1,.31,190); kat("bandpass",820,16,2.2,.53,240); kat("bandpass",1130,22,1.3,.37,-210); kat("lowpass",130,.8,1.1,.23,40);
+    for(const f0 of [49,52.4]){ const o=c.createOscillator(), F=c.createBiquadFilter(), G=c.createGain(); o.type="sawtooth"; o.frequency.value=f0; F.type="lowpass"; F.frequency.value=260; G.gain.value=.11; o.connect(F).connect(G).connect(g); o.start(); } g.connect(pan).connect(AU.sfx); n.start(); q=AU.suz={g,pan,f}; }
+  const v=d>=60?0:.95/(1+d*d/170), t=c.currentTime; if(q.v!==v){ q.g.gain.setTargetAtTime(v,t,v>(q.v||0)?.12:.28); q.v=v; } if(q.pan.pan&&d<60) q.pan.pan.setTargetAtTime(d>1?Math.max(-.85,Math.min(.85,((x-player.position.x)*Math.cos(camYaw)-(z-player.position.z)*Math.sin(camYaw))/d)):0,t,.08); }
 function audioVol(){ if(!AU.ctx) return; AU.sfx.gain.value=opt.sfx*opt.sfx; AU.mus.gain.value=opt.mus*opt.mus*.7; }
 for(const ev of ["pointerup","keydown","click","touchend"]) addEventListener(ev,audioStart,{passive:true});
 document.addEventListener("visibilitychange",()=>{ if(!AU.ctx) return; if(document.hidden) AU.ctx.suspend(); else AU.ctx.resume().catch(()=>{}); });
@@ -48,6 +54,12 @@ const SES={                                                       // t: başlang
   uyari:(t,v)=>{ saz(19,t,.5*v,AU.sfx); saz(24,t+.1,.5*v,AU.sfx); }, tehlike:(t,v)=>{ for(const d of [0,.2]) tone(330,247,t+d,.16,"square",.16*v); },
   aga:(t,v)=>{ tone(92,58,t,.8,"sawtooth",.45*v,AU.sfx,.06); tone(97,52,t,.8,"square",.16*v,AU.sfx,.06); },
   agavur:(t,v)=>{ hiss(3800,600,t,.18,"bandpass",1,.8*v); tone(120,45,t+.05,.35,"sine",.8*v); },
+  suzul:(t,v,o)=>{ hiss(180,1500,t,.7,"bandpass",1.1,1*v,o,.18); tone(58,150,t,.6,"sawtooth",.12*v,o,.2); tone(70,34,t,.5,"sine",.6*v,o,.01); },
+  savurma:(t,v,o)=>{ for(let i=0;i<3;i++) hiss(900+i*260,2300-i*300,t+i*.028,.15,"bandpass",1.8,.42*v,o,.03); tone(120,60,t,.18,"sine",.3*v,o); },
+  pencevur:(t,v,o)=>{ for(let i=0;i<4;i++) hiss(2100-i*260,480,t+i*.03,.11,"bandpass",1.3,.75*v,o,.002); tone(135,36,t+.02,.34,"sine",1*v,o,.002); hiss(620,160,t+.05,.26,"lowpass",2.5,1*v,o,.004); for(let i=0;i<4;i++) hiss(700,300,t+.16+i*.045,.04,"bandpass",4,.35*v,o,.004); },      // yırtılma, gövdeye oturan darbe, ardından ıslak damlalar
+  citirti:(t,v,o)=>{ tone(96,30,t,.7,"sine",1*v,o,.002); for(let i=0;i<13;i++){ const a=t+.12+i*.05+Math.random()*.045, k=(1-i*.055)*v; hiss(1900+Math.random()*900,700,a,.045,"bandpass",1.4,.7*k,o,.001); tone(210+Math.random()*120,80,a,.05,"triangle",.22*k,o,.001); } },
+  gerilme:(t,v)=>{ tone(95,175,t,.75,"sawtooth",.05*v,AU.sfx,.1); hiss(300,760,t,.75,"bandpass",9,.5*v,AU.sfx,.12); },
+  kopma:(t,v,o)=>{ hiss(2500,420,t,.09,"bandpass",.9,1.1*v,o,.001); tone(320,70,t,.16,"triangle",.5*v,o,.001); for(let i=0;i<6;i++) hiss(2300,1100,t+.07+i*.04+Math.random()*.03,.03,"bandpass",2,.45*v,o,.001); tone(100,97,t+.03,.35,"sawtooth",.13*v,o,.004); },
   ferman:(t,v)=>{ [0,.2,.3,.5].forEach(d=>dum(t+d,.8*v,AU.sfx)); zurna([[0,.1,.2],[1,.3,.14],[4,.44,.2],[7,.64,.6]],t,.3*v); SES.bomba(t+.1,.5*v); },
   hucum:(t,v)=>{ zurna([[7,0,.14],[7,.16,.14],[12,.32,.55]],t,.34*v); for(let i=0;i<7;i++) dum(t+i*.11,.6*v,AU.sfx); hiss(700,1100,t+.1,1.1,"bandpass",1.2,.4*v,AU.sfx,.25); },
   fetih:(t,v)=>{ zurna([[0,0,.15],[4,.16,.15],[5,.32,.15],[7,.48,.22],[12,.72,.7]],t,.32*v); [0,.32,.48,.72].forEach(d=>dum(t+d,.7*v,AU.sfx)); },
@@ -56,6 +68,10 @@ const SES={                                                       // t: başlang
   agaAdim:(t,v,o)=>{ tone(74,34,t,.26,"sine",1*v,o,.003); hiss(420,120,t,.14,"lowpass",1,.5*v,o); },
   cinla:(t,v,o)=>{ tone(196,195,t,1.6,"sine",.2*v,o,.08); tone(294,293,t,1.2,"sine",.07*v,o,.08); },        // eşyanın alçak uğultusu
   bul:(t,v)=>{ [0,1,6].forEach((n,i)=>saz(12+n,t+i*.13,.45*v,AU.sfx)); tone(62,41,t,1.4,"sine",.5*v,AU.sfx,.1); },
+  salincak:(t,v,o)=>{ tone(620,780,t,.32,"triangle",.05*v,o,.1); tone(760,590,t+.5,.4,"triangle",.045*v,o,.12); hiss(1500,1900,t,.3,"bandpass",14,.22*v,o,.1); },
+  iskemle:(t,v,o)=>{ hiss(240,360,t,.5,"bandpass",9,.5*v,o,.12); tone(96,120,t+.1,.35,"triangle",.06*v,o,.1); },
+  yanma:(t,v,o)=>{ hiss(5200,2600,t,1.1,"bandpass",3,.5*v,o,.04); hiss(900,300,t,.8,"bandpass",5,.45*v,o,.05); tone(210,120,t,.7,"sawtooth",.05*v,o,.05); },
+  fare:(t,v,o)=>{ for(let i=0;i<3;i++) tone(2900+i*260,3500,t+i*.09,.06,"sine",.025*v,o,.01); hiss(3000,5200,t,.7,"bandpass",5,.12*v,o,.05); },
   gicirti:(t,v,o)=>{ tone(110,150,t,.9,"triangle",.08*v,o,.2); hiss(420,640,t,.9,"bandpass",10,.5*v,o,.2); },
   ciglik:(t,v)=>{ kukre(t,1.15,.5*v*opt.sfx,.8,{alt:220}); },
   irkil:(t,v)=>{ for(const f of [155,165,233,247]) tone(f,f*.82,t,.75,"triangle",.16*v,AU.sfx,.004); hiss(1200,300,t,.35,"bandpass",.8,.4*v,AU.sfx,.004); tone(105,34,t,.7,"sine",.7*v,AU.sfx,.004); },
@@ -68,8 +84,13 @@ const SES={                                                       // t: başlang
   inilti:(t,v,o)=>{ const K=AU.kor; if(!K) return; const q=AU.ctx.createBufferSource(), g=AU.ctx.createGain(), z=.45+Math.random()*.35; q.buffer=K.kukreme; q.playbackRate.value=z; g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.5*v,t+.25); g.gain.exponentialRampToValueAtTime(.0001,t+1.5); q.connect(g).connect(o||AU.sfx); q.start(t,.3+Math.random()*.4,1.2); },
   kurtulus:(t,v)=>{ const K=AU.kor, r=K?K.rev:AU.sfx; if(K) K.out.gain.setValueAtTime(.8,t); for(const [i,f] of [146.8,220,293.7,370,440,587.3].entries()) tone(f,f,t+i*.09,4.2,"sine",.2,r,.8); for(const f of [293.7,370,440]) tone(f,f*1.002,t,3.2,"triangle",.1,AU.sfx,.6); },
   camscare:(t,v)=>{ const c=AU.ctx, K=AU.kor||korkuKur(c); K.out.gain.cancelScheduledValues(t); K.out.gain.setValueAtTime(0,t); kukre(t,.86,opt.sfx,0,{ust:1300}); },
-  korkTam:(t,v)=>{ kukre(t,.9,.7*opt.sfx,.7,{ust:1300}); tone(95,38,t,.6,"sine",.6*v,AU.sfx,.003); },
-  korkAz:(t,v)=>{ kukre(t,1.4,.24*opt.sfx,.35); hiss(900,250,t,.2,"lowpass",1,.35*v); },
+  korkTam:(t,v)=>{ kukre(t,1.02,.95*opt.sfx,.95,{ust:1900}); tone(95,34,t,.8,"sine",.85*v,AU.sfx,.002); for(const f of [311,330,466,494,698]) tone(f*1.03,f*.93,t,.8,"sawtooth",.07*v,AU.sfx,.002); hiss(1800,300,t,.3,"bandpass",.7,.7*v,AU.sfx,.001); },
+  korkAz:(t,v)=>{ kukre(t,1.35,.6*opt.sfx,.6,{alt:200}); tone(110,40,t,.45,"sine",.6*v,AU.sfx,.002); hiss(900,250,t,.2,"lowpass",1,.35*v); },
+  mars:(t,v,o)=>{ for(let i=0;i<5;i++){ hiss(520,180,t+i*.1,.09,"lowpass",3,.7*v,o,.003); tone(88+i*7,58,t+i*.1,.1,"sawtooth",.16*v,o,.004); } tone(60,96,t+.5,.5,"triangle",.4*v,o,.05); },
+  kivilcim:(t,v,o)=>{ hiss(2600,500,t,.16,"bandpass",.7,1*v,o,.001); tone(130,40,t,.45,"sine",.9*v,o,.002); for(let i=0;i<5;i++) hiss(2400,1200,t+.12+i*.05+Math.random()*.04,.03,"bandpass",2,.4*v,o,.001); },
+  yudum:(t,v)=>{ for(let i=0;i<3;i++){ tone(210+i*30,120,t+i*.26,.13,"sine",.35*v,AU.sfx,.02); hiss(500,260,t+i*.26,.1,"lowpass",3,.3*v); } saz(12,t+.85,.35*v,AU.sfx); saz(19,t+1,.35*v,AU.sfx); },
+  gulus:(t,v,o)=>{ let a=t; for(let i=0;i<7;i++){ const f=720-i*38+Math.random()*50; tone(f,f*.72,a,.12,"triangle",.2*v*(1-i*.08),o,.012); hiss(1500,1000,a,.09,"bandpass",3,.22*v,o,.01); a+=.13+i*.012; } },
+  tebesir:(t,v)=>{ hiss(1500,2300,t,.1,"bandpass",3,.16*v,AU.sfx,.02); },
   agit:(t,v)=>{ const K=AU.kor, o=AU.sfx, r=K?K.rev:o; if(K) K.out.gain.setValueAtTime(.7,t);
     for(const [i,f] of [98,92.5,87.3,77.8].entries()) for(const k of [1,1.4983,2.1189,3]) tone(f*k,f*k*.985,t+i*1.9,2.5,"sawtooth",.11/Math.sqrt(k),K?K.lp:o,.35);
     for(let i=0;i<4;i++) tone(82,36,t+i*1.9,1.1,"sine",.6,o,.004); [12,11,8,7,4,1,1].forEach((n,i)=>{ const f=587*Math.pow(2,n/12)*(1-i*.006), at=t+1+i*.62+i*i*.05; tone(f,f*.98,at,1.8,"sine",.26,r,.003); tone(f,f*.98,at,1,"sine",.09,o,.003); }); },
@@ -115,8 +136,8 @@ function korkuKur(c){
   { const q=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain(); q.buffer=AU.noise; q.loop=true; f.type="lowpass"; f.frequency.value=300; f.Q.value=.8; g.gain.value=0; q.connect(f).connect(g).connect(K.out); q.start(); K.ruz={f,g}; }
   return K;
 }
-// ---------- Müzik: üç CC0 parça (ses/KAYNAK.md) üst üste çalar; durum değiştikçe aralarında yavaşça geçilir ----------
-const PARCA={menu:["ses/menu.m4a",.9],kesif2:["ses/kesif2.m4a",1],kesif:["ses/kesif.m4a",1],yakin:["ses/yakin.m4a",1],kova:["ses/kova.m4a",.75]};
+// ---------- Müzik: giriş, oda, mola ve oyun parçaları (ses/KAYNAK.md) üst üste çalar; durum değiştikçe aralarında yavaşça geçilir ----------
+const PARCA={giris:["ses/giris.m4a",.95],oda:["ses/oda.m4a",.9],mola:["ses/mola.m4a",1],sanri:["ses/sanri.m4a",1],delilik:["ses/delilik.m4a",1],kesif2:["ses/kesif2.m4a",1],kesif:["ses/kesif.m4a",1],yakin:["ses/yakin.m4a",1],kova:["ses/kova.m4a",.75]};
 function parcaKur(c){ AU.muz=c.createGain(); AU.muz.gain.value=0; AU.muz.connect(AU.out); AU.p={}; for(const [k,[u]] of Object.entries(PARCA)){ const a=new Audio(u); a.loop=true; a.preload="auto"; a.setAttribute("playsinline",""); const g=c.createGain(); g.gain.value=0; try{ c.createMediaElementSource(a).connect(g); }catch(_){} g.connect(AU.muz); AU.p[k]={a,g,h:0}; } }
 function parcaCal(){ if(AU.p&&!document.hidden) for(const q of Object.values(AU.p)) if(q.a.paused) q.a.play().catch(()=>{}); }       // ilk dokunuşta üçü de başlar (telefon başka türlü izin vermez), sesleri sıfırdan açılır
 document.addEventListener("visibilitychange",()=>{ if(!AU.p) return; for(const q of Object.values(AU.p)) document.hidden?q.a.pause():q.a.play().catch(()=>{}); });
@@ -125,8 +146,9 @@ function korkuMuzik(c){
   K.out.gain.setTargetAtTime(oyun?Math.min(1.1,opt.sfx*opt.sfx*2.2):0,t,oyun?.5:.12);
   const gp=golem.g.position, pp=player.position, d=foe()?Math.hypot(gp.x-pp.x,gp.z-pp.z):99, kova=oyun&&!cin&&(foe()&&golem.mode==="chase"&&golem.stun<=0||state.kacis), yakin=oyun&&!cin&&!kova&&(d<30||rol==="aga"&&golem.ofke>0);
   if(state.running&&!AU.gece) AU.gez=Math.random()<.5?"kesif":"kesif2"; AU.gece=state.running;          // her gece gezme müziği iki parçadan biri
-  const gz=kova?.25:yakin?.45:state.yakala>0?0:1, h={menu:state.running?0:1,kesif:AU.gez!=="kesif2"&&state.running?gz:0,kesif2:AU.gez==="kesif2"&&state.running?gz:0,yakin:yakin?Math.min(1,.45+(1-d/30)*.7):kova?.2:0,kova:kova?(state.kacis?1.1:1):0}, hiz={menu:1.5,kesif2:2.5,kesif:2.5,yakin:1.4,kova:kova?.35:2.2};
-  AU.muz.gain.setTargetAtTime(state.paused?opt.mus*opt.mus*.9:opt.mus*opt.mus*(state.running?3:1.6),t,.4);
+  const ak=oyun&&!cin&&rol!=="aga"&&benDurum===D.SAG?state.akil:100, sn=Math.min(1,Math.max(0,(52-ak)/14)), dl=Math.min(1,Math.max(0,(27-ak)/14)); { const q=AU.p.sanri.a; q.preservesPitch=q.webkitPreservesPitch=false; const pr=1-.05*dl-.03*sn*Math.sin(t*.7)-.05*dl*Math.sin(t*.31); if(Math.abs(q.playbackRate-pr)>.006) q.playbackRate=pr; }       // akıl azaldıkça gezme müziği yerini akordu bozuk piyanoya, sonra deliliğe bırakır
+  const gz=state.paused?0:(kova?.25:yakin?.45:state.yakala>0?0:1)*(1-.85*sn), odada=!el("oda").hidden, h={giris:state.running||odada?0:1,oda:!state.running&&odada?1:0,mola:state.running&&state.paused?1:0,kesif:AU.gez!=="kesif2"&&state.running?gz:0,kesif2:AU.gez==="kesif2"&&state.running?gz:0,sanri:sn*(kova?.15:yakin?.6:1),delilik:dl*(kova?.45:1),yakin:yakin?Math.min(1,.45+(1-d/30)*.7):kova?.2:0,kova:kova?(state.kacis?1.1:1):0}, hiz={sanri:2.2,delilik:1.6,giris:1.2,oda:1.2,mola:.5,kesif2:2.5,kesif:2.5,yakin:1.4,kova:kova?.35:2.2};
+  AU.muz.gain.setTargetAtTime(state.paused?opt.mus*opt.mus*1.8:opt.mus*opt.mus*(state.running?3:1.6),t,.4);
   for(const [k,q] of Object.entries(AU.p)){ const v=h[k]*PARCA[k][1]; if(Math.abs(v-q.h)>.01){ q.h=v; q.g.gain.setTargetAtTime(v,t,hiz[k]); } if(v>0&&q.a.paused&&!document.hidden) q.a.play().catch(()=>{}); }
   const es=t<(K.ruzT||0)?Math.sin(Math.PI*(t-K.ruzB)/(K.ruzT-K.ruzB)):0, ruz=oyun&&!cin?.34*es*(kova?.4:1):0; K.ruz.g.gain.setTargetAtTime(ruz,t,.6); K.ruz.f.frequency.setTargetAtTime(240+260*es,t,.8);      // rüzgâr: arada bir esip geçer
   if(!oyun||cin){ K.adim=0; return; }

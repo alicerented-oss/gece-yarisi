@@ -91,30 +91,34 @@ const geceAga=(()=>{
 })();
 const GOZ=new THREE.MeshStandardMaterial({color:0x1a0a08,roughness:.08,defines:{STANDARD:"",CANLI:""}}); agaGoz.clear(); cene.clear(); geceAga.inner.add(agaGoz,cene); cene.position.set(0,3.22,.3);
 for(const sx of [-1,1]) mesh(new THREE.SphereGeometry(.014,10,8),kGlow,sx*.12,3.285,.33,agaGoz).castShadow=false;                        // yalnız yüzü açılınca görünen iki nokta
-{ const q=beden(); q.ek(yuzYont(0xa7a39b,1,1.6),0,0,0,0,{s:[.5,.5,.5]}); const dis=beden();
-  for(let i=0;i<11;i++){ const u=(i-5)/5; for(const ust of [1,0]) dis.ek(new THREE.ConeGeometry(.0115+.004*(i%2),.05+.022*(i*7%4),8),i%3?0xb9b3a4:0x6f675a,u*.1,ust?-.125-.035*u*u-.03:-.6+.05*u*u,(ust?.385:.245)-.07*u*u,{r:[ust?Math.PI+.1:-.2,0,u*.18+.16*Math.sin(i*5)]}); }
-  mesh(q.bitir(),YAG,0,0,0,cene); mesh(dis.bitir(),YAG,0,0,0,cene); cene.traverse(o=>o.castShadow=false); }
 Object.assign(golem,{inner:geceAga.inner,lL:geceAga.lL,lR:geceAga.lR,aL:geceAga.aL,aR:geceAga.aR});
 // Fenerin gerçek ışık izi: parlak çekirdek, halka, kirli cam
 spot.map=canvasTex(256,256,(g,W)=>{ g.fillStyle="#000"; g.fillRect(0,0,W,W); const r=g.createRadialGradient(128,128,0,128,128,126); for(const [a,c] of [[0,"#fff"],[.2,"#f3ead6"],[.42,"#8d8778"],[.56,"#a59d8b"],[.66,"#5d584e"],[.85,"#27241f"],[1,"#000"]]) r.addColorStop(a,c); g.fillStyle=r; g.fillRect(0,0,W,W); for(let i=0;i<26;i++){ g.fillStyle=`rgba(0,0,0,${Math.random()*.13})`; g.beginPath(); g.arc(rnd(40,216),rnd(40,216),rnd(3,20),0,7); g.fill(); } });
 spot.shadow.mapSize.setScalar(TOUCH?512:1024); Object.assign(spot.shadow.camera,{near:.4,far:60}); spot.shadow.bias=-.0006; spot.shadow.normalBias=.04;
 // Film kamerası: gren, solgun renk, ışık taşması, kenar kararması. Yalnız gecede çalışır.
 const film=(()=>{ const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:TOUCH?2:4,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}), sc=new THREE.Scene(), cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1), boy=new THREE.Vector2();
-  const m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:rt.texture},z:{value:0},g:{value:0},doy:{value:.5}},vertexShader:"varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }",fragmentShader:`
-    uniform sampler2D t; uniform float z,g,doy; varying vec2 u;
+  const m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:rt.texture},z:{value:0},g:{value:0},doy:{value:.5},del:{value:0},s:{value:0}},vertexShader:"varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }",fragmentShader:`
+    uniform sampler2D t; uniform float z,g,doy,del,s; varying vec2 u;
     float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
     vec3 isi(vec2 p,float l,float r){ vec3 a=vec3(0.); for(int i=0;i<8;i++){ float k=float(i)*.7854; a+=textureLod(t,p+vec2(cos(k),sin(k)*1.6)*r,l).rgb; } return clamp(a*.125-.12,0.,3.); }
-    void main(){ vec2 c=u-.5; float d=dot(c,c); vec2 p=u+c*d*-.06, ca=c*d*(.012+.03*g);
-      vec3 o=min(vec3(texture2D(t,p+ca).r,texture2D(t,p).g,texture2D(t,p-ca).b),vec3(14.)); o+=isi(p,3.,.007)*.22+isi(p,5.,.03)*.3;
-      float l=dot(o,vec3(.3,.59,.11)); o=mix(vec3(l),o,doy); o*=mix(vec3(.8,.95,1.),vec3(1.04,1.,.92),smoothstep(.0,.35,l)); o*=1.-smoothstep(.12,.62,d)*.85;
+    void main(){ vec2 c=u-.5; float d=dot(c,c); vec2 p=u+c*d*-.06; p+=del*(vec2(sin(p.y*9.+s*1.7)+.5*sin(p.y*23.-s*2.9),sin(p.x*8.-s*1.3))*.0075-c*.05*sin(s*1.1)*(.4+d)); vec2 ca=c*d*(.012+.03*g)+vec2(.006,0.)*del*sin(s*.9);
+      vec3 o=min(vec3(texture2D(t,p+ca).r,texture2D(t,p).g,texture2D(t,p-ca).b),vec3(14.)); o+=isi(p,3.,.007)*.22+isi(p,5.,.03)*.3; if(del>.01) o=mix(o,min(texture2D(t,p+vec2(.026*sin(s*.8),.014*cos(s*1.1))*del).rgb,vec3(14.)),.4*del);       // çift görme
+     
+      float l=dot(o,vec3(.3,.59,.11)); o=mix(vec3(l),o,doy); o*=mix(vec3(.8,.95,1.),vec3(1.04,1.,.92),smoothstep(.0,.35,l)); o*=1.-smoothstep(.14,.66,d)*.8;
       gl_FragColor=vec4(o*1.25,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       vec2 f=floor(gl_FragCoord.xy/1.5); float n=h(f+fract(z*7.13)*289.)+h(f*.5+fract(z*3.7)*173.)-1.; gl_FragColor.rgb+=n*(.045+.035*g)*(1.-.5*l); }`});
   const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m); q.frustumCulled=false; sc.add(q);
   return ()=>{ renderer.getDrawingBufferSize(boy); if(rt.width!==boy.x||rt.height!==boy.y) rt.setSize(boy.x,boy.y);
-    const U=m.uniforms; U.z.value=Math.floor(performance.now()/42)%997*.37; U.g.value=state.yakala>0?1:state.gerilim||0; U.doy.value=state.kacis||state.yakala>0?.8:.5; renderer.setRenderTarget(rt); renderer.render(scene,camera); renderer.setRenderTarget(null); renderer.render(sc,cam); };
+    const U=m.uniforms; U.z.value=Math.floor(performance.now()/42)%997*.37; U.g.value=state.yakala>0?1:Math.max(state.gerilim||0,state.running&&rol!=="aga"?.75*(1-state.akil/100):0); U.del.value=state.delir||0; U.s.value=performance.now()/1000%1e3; U.doy.value=state.kacis||state.yakala>0?.8:.5; renderer.setRenderTarget(rt); renderer.render(scene,camera); if(YK.on){ const e=renderer.autoClear; renderer.autoClear=false; renderer.clearDepth(); renderer.render(YK.sc,YK.cam); renderer.autoClear=e; } renderer.setRenderTarget(null); renderer.render(sc,cam); };
 })();
+// Gökyüzü: ayı örten ağır bulutlar. Ufukta sis rengine karışır, damların silueti bununla seçilir
+const gok=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sis:{value:scene.fog.color},t:{value:0}},vertexShader:"varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.); gl_Position=p.xyww; }",fragmentShader:`uniform vec3 sis; uniform float t; varying vec3 d;
+  float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+  float b(vec2 p){ float a=0.,k=.5; for(int i=0;i<5;i++){ a+=k*n(p); p=p*2.03+7.1; k*=.5; } return a; }
+  void main(){ vec3 v=normalize(d); float y=max(v.y,.0); vec2 p=v.xz/(y+.22)*1.15+vec2(t*.006,0.); float c=b(p+b(p*1.7)*.7), a=max(0.,dot(v,normalize(vec3(.45,.5,-.62))));
+    vec3 r=sis*(1.05+1.5*smoothstep(.35,.75,c)); r+=vec3(.42,.5,.6)*(pow(a,9.)*.16+pow(a,160.)*.9*smoothstep(.62,.38,c))*(.35+.9*smoothstep(.75,.35,c)); r*=mix(1.,.62,smoothstep(.45,.95,y)); gl_FragColor=vec4(mix(sis,r,smoothstep(.0,.2,v.y)),1.); }`})); gok.renderOrder=-10; gok.frustumCulled=false; scene.add(gok); gok.onBeforeRender=()=>{ gok.material.uniforms.t.value=performance.now()/1000%5e3; };
 const URK=["gozcu","kosan","fener","kedi","kepenk","adimlar"], urk={t:9,tip:"",son:"",u:0,sonuk:0,x:0,z:0,dx:0,dz:0,n:0,px:0,pz:0};
 function urkBitir(){ urk.tip=""; urk.sonuk=0; golge.visible=kedi.visible=false; golge.scale.setScalar(1); }
 function urkYer(on,yan){                                         // kameranın baktığı yere göre, önü açık bir nokta
@@ -132,7 +136,7 @@ function urkBasla(tip){
 function updateUrk(dt,gd){
   const P=player.position, yuruyor=Math.hypot(P.x-urk.px,P.z-urk.pz)>dt*2; urk.px=P.x; urk.pz=P.z;
   if(foe()&&(golem.mode==="chase"||gd<16)){ if(urk.tip) urkBitir(); urk.t=Math.max(urk.t,6); return; }                                   // gerçek tehlike varken karışmaz
-  if(!urk.tip){ if(yuruyor) urk.t-=dt; if(urk.t>0) return; const l=URK.filter(k=>k!==urk.son); for(let i=0;i<5;i++) if(urkBasla(l[Math.floor(Math.random()*l.length)])) break; urk.t=urk.tip?13+Math.random()*13:2; return; }
+  if(!urk.tip){ if(yuruyor) urk.t-=dt*(state.akil<50?2.2:1); if(urk.t>0) return; const l=URK.filter(k=>k!==urk.son); for(let i=0;i<5;i++) if(urkBasla(l[Math.floor(Math.random()*l.length)])) break; urk.t=urk.tip?13+Math.random()*13:2; return; }
   urk.u+=dt; const u=urk.u, bak=g=>{ g.rotation.y=Math.atan2(P.x-g.position.x,P.z-g.position.z); };
   if(urk.tip==="gozcu"){ bak(golge); golge.rotation.z=Math.sin(u*1.3)*.05; const d=Math.hypot(golge.position.x-P.x,golge.position.z-P.z); if(d<6.5||u>4.5){ ses(d<6.5?"irkil":"fisilti",golge.position.x,golge.position.z); burst(golge.position.x,2,golge.position.z,0x15161c,16); urkBitir(); } }
   else if(urk.tip==="kosan"||urk.tip==="kedi"){ const g=urk.tip==="kedi"?kedi:golge, h=(urk.tip==="kedi"?13:17)*dt; g.position.x+=urk.dx*h; g.position.z+=urk.dz*h; g.position.y=Math.abs(Math.sin(u*(urk.tip==="kedi"?19:13)))*.18; if(urk.tip==="kosan"&&u>urk.n*.12){ urk.n++; ses("tikirti",g.position.x,g.position.z); } if(u>urk.son_u) urkBitir(); }
@@ -142,9 +146,3 @@ function updateUrk(dt,gd){
   else if(urk.tip==="adimlar"){ if(yuruyor&&u>urk.n*.42){ urk.n++; ses("tikirti",P.x+Math.sin(camYaw)*(6-u),P.z+Math.cos(camYaw)*(6-u)); } if(u>4.2||!yuruyor&&u>.8){  urkBitir(); } }                       // arkandaki adımlar, durunca durur
   else if(u>1) urkBitir();
 }
-const tunel={x:0,z:0,a:0,g:new THREE.Group(),halka:[]}, tunelIsik=new THREE.PointLight(0xfff0c8,0,46,1.1); tunelIsik.visible=false; tunelIsik.position.set(0,3,2.5);
-tunel.g.visible=false; tunel.g.scale.setScalar(1.7); scene.add(tunel.g); scene.add(tunelIsik);
-{ const isik=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:o===1,fog:false,toneMapped:false}), A=(geo,m,x,y,z)=>{ const q=mesh(geo,m,x,y,z,tunel.g); q.castShadow=false; return q; };
-  const R0=[0x8a3d12,0xb8621c,0xe0902f,0xf7bd5c,0xffdf9c,0xfff3d0,0xffffff];                  // sığ ama içe doğru daralıp beyazlayan katmanlar: duvara dayansa da derin görünür
-  for(let i=0;i<7;i++){ const r=2.9-i*.36; A(new THREE.CircleGeometry(r,40,0,Math.PI),isik(R0[i]),0,.1,-.5+i*.05); tunel.halka.push(A(new THREE.TorusGeometry(r,i?.05:.17,10,40,Math.PI),isik(i%2?0xffe2a0:0xffffff),0,.1,-.46+i*.05)); }
-  const yer=A(new THREE.PlaneGeometry(5,16),isik(0xffe9b8,.28),0,.2,5); yer.rotation.x=-Math.PI/2; for(let i=0;i<5;i++){ const h=A(new THREE.PlaneGeometry(.5+i*.16,15),isik(0xfff4d6,.12),(i-2)*1.1,3,4.5); h.rotation.set(-Math.PI/2+.28,0,(i-2)*.09); } }

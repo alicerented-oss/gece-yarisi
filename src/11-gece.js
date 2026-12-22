@@ -10,15 +10,9 @@ function eYer(h){ const [t,i]=h, P=player.position;
   if(t===5){ const q=yerde.find(q=>q.id===i); return q&&[q.x,1.5,q.z]; }
   if(t===4){ let en=null, ed=9; V.forEach(v=>{ if(v.id!==ben&&v.k&&v.yara){ const p=v.k.g.position, d=p.distanceTo(P); if(d<ed){ ed=d; en=p; } } }); return en&&[en.x,3.6,en.z]; } return null; }
 function eIsaret(){ const h=state.et, d=el("eIsaret"), y=h&&!cine.on&&!state.paused&&state.sak<0&&!(state.kav>0)&&state.yakala<=0?eYer(h):null;
-  if(!y){ d.hidden=true; return; } _e.set(y[0],walkY(y[0],y[2])+y[1],y[2]).project(camera); if(_e.z>1||Math.abs(_e.x)>1.1||Math.abs(_e.y)>1.1){ d.hidden=true; return; }
+  if(!y){ d.hidden=true; return; } _e.set(y[0],walkY(y[0],y[2])+y[1],y[2]).project(camera); if(_e.z>1){ _e.x=0; _e.y=-.2; } _e.x=THREE.MathUtils.clamp(_e.x,-.85,.85); _e.y=THREE.MathUtils.clamp(_e.y,-.6,.8);       // E işe yarıyorsa işaret hep ekranda: kamera duvara sıkışınca kenara yapışır
   d.hidden=false; d.firstElementChild.hidden=TOUCH; d.lastElementChild.textContent=h[0]?(keys.KeyE?"…":h[2]):h[2]; d.style.transform=`translate(${(_e.x*.5+.5)*innerWidth}px,${(-_e.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`; }
 const _kirmizi=new THREE.Color(0xff6a50), _kizil=new THREE.Color(0x2a0404);
-const PENCE_G=new THREE.PlaneGeometry(.1,2.1), penceler=[];
-function pence(x,y,z,r,renk){                                     // üç pençe izi: havada bir anlık yırtık
-  const g=new THREE.Group(); for(let i=-1;i<=1;i++){ const m=new THREE.Mesh(PENCE_G,new THREE.MeshBasicMaterial({color:renk,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false,toneMapped:false})); m.position.set(i*.34,-i*.08,0); m.rotation.z=.6; g.add(m); }
-  g.position.set(x,y,z); g.rotation.y=r; scene.add(g); penceler.push({g,t:0});
-}
-function penceGuncelle(dt){ for(let i=penceler.length-1;i>=0;i--){ const q=penceler[i]; q.t+=dt; const u=q.t/.5; q.g.children.forEach((m,j)=>{ m.scale.y=Math.min(1,Math.max(0,u*6-j*.5)); m.material.opacity=Math.max(0,1-u)*.95; }); if(u>=1){ scene.remove(q.g); q.g.children.forEach(m=>m.material.dispose()); penceler.splice(i,1); } } }
 const yenile=id=>{ const e=el(id); e.classList.remove("on"); void e.offsetWidth; e.classList.add("on"); };
 // ---------- Karabasan'ın el ışığı, mühür ve ışın ----------
 const MUHUR_T=(()=>{ const c=document.createElement("canvas"); c.width=c.height=128; const g=c.getContext("2d"); g.translate(64,64); g.strokeStyle="#fff"; g.fillStyle="#fff"; g.lineWidth=3;
@@ -45,13 +39,13 @@ function buyuGuncelle(dt){
 }
 function isabet(v,beni,aga){                                      // Karabasan vurdu: kurban sarsılır, kan, pençe izi
   const gp=agaYer(), p=v&&v.k?v.k.g.position:player.position, r=Math.atan2(p.x-gp.x,p.z-gp.z);
-  pence(p.x,p.y+1,p.z,r,0xd01808); isin(elYer(),[p.x,p.y+1,p.z],0xff3a1c); halka(p.x,p.z,2.4,.7,0xd02818); if(aga) state.fovK=8; burst(p.x,1.6,p.z,0x6a0806,34); burst(p.x,1.2,p.z,0x220202,14); if(v) v.vurT=.4;
+  const dx=Math.sin(r), dz=Math.cos(r); savur(p.x-dx*.55,p.y+1.6,p.z-dz*.55,r,0x8e0a06,0xff6a48,aga?1.75:1.3); kanSac(p.x-dx*.2,p.y+1.3,p.z-dz*.2,dx,dz,26); if(aga) state.fovK=10; ses("pencevur",p.x,p.z); if(v) v.vurT=.4;
   if(beni){ yenile("pence"); shake=Math.max(shake,.8); try{ navigator.vibrate&&navigator.vibrate(160); }catch(_){} }
-  else if(aga){ yenile("isabetX"); shake=Math.max(shake,.4); ses("tutma",p.x,p.z); }
+  else if(aga){ yenile("isabetX"); shake=Math.max(shake,.5); ses("tutma",p.x,p.z); }
 }
 // ---------- Karabasan yakalayınca onun gözünden: yaklaşan kamera, kaldırılan kurban, kara duman ----------
 const AGA_AN=3.6, AGA_SIL=new THREE.MeshBasicMaterial({color:0xff3018,transparent:true,opacity:.78,depthTest:false,depthWrite:false,fog:false,toneMapped:false});
-function agaSiluet(ac){ if(!golem.sil){ if(!ac) return; const l=[]; golem.inner.traverse(m=>{ if(m.isMesh&&!m.material.transparent) l.push(m); }); golem.sil=l.map(m=>{ const s=new THREE.Mesh(m.geometry,AGA_SIL); s.renderOrder=7; m.add(s); return s; }); } for(const s of golem.sil) s.visible=ac; }
+function agaSiluet(ac){ if(!golem.sil){ if(!ac) return; const l=[]; golem.inner.traverse(m=>{ if(m.isMesh&&!m.material.transparent) l.push(m); }); golem.sil=l.map(m=>{ const s=kopyaIskelet(m,AGA_SIL); s.renderOrder=7; m.add(s); return s; }); } for(const s of golem.sil) s.visible=ac; }
 function agaAnBasla(v){ state.agaAn={t:0,v,c0:camera.position.clone(),duman:false}; document.body.classList.add("agaAn"); elIsigi(AGA_AN); ses("uyanis"); shake=Math.max(shake,.5); banner("Yakaladın",`${v.ad||""} kafese gidiyor`); }
 function agaAnGuncelle(dt){
   const A=state.agaAn; if(!A) return; A.t+=dt; const v=A.v, P=player.position, r=camYaw+Math.PI, fx=Math.sin(r), fz=Math.cos(r), sx=fz, sz=-fx;
@@ -64,7 +58,7 @@ function agaAnGuncelle(dt){
   if(A.t>1.4&&A.t<2.4&&Math.random()<dt*20) burst(hx,hy,hz,0x200404,3);
   if(!A.duman&&A.t>2.5){ A.duman=true; burst(hx,hy,hz,0x050507,40); burst(hx,hy+1,hz,0x2a0404,20); ses("kepenk",hx,hz); }
 }
-function geceGuncelle(dt){ penceGuncelle(dt); buyuGuncelle(dt); agaAnGuncelle(dt);
+function geceGuncelle(dt){ efektGuncelle(dt); kabloGuncelle(dt); buyuGuncelle(dt); agaAnGuncelle(dt);
   const P=player.position, aga=rol==="aga", g=golem.g.position, sag=benDurum===D.SAG;
   state.ilac=Math.max(0,(state.ilac||0)-dt); state.boost=Math.max(0,(state.boost||0)-dt);
   // Gece: her şey söner; Karabasan oyuncuları kırmızı çerçeveyle görür
@@ -82,8 +76,8 @@ function geceGuncelle(dt){ penceGuncelle(dt); buyuGuncelle(dt); agaAnGuncelle(dt
   const tutuyor=golem.kav!==null&&golem.kav!==undefined||[...V.values()].some(v=>v.durum===D.YAKALANDI);
   if(tutuyor&&golem.aR){ const s=Math.sin(state.time*9)*.08; golem.aR.rotation.x=-2.1+s; golem.aL.rotation.x=-2.25-s; }
   if(state.kav>0&&!aga){ state.kav-=dt; kavVardi=true; const r=golem.g.rotation.y; P.set(g.x+Math.sin(r)*1.1,P.y,g.z+Math.cos(r)*1.1);
-    const y=g.y+2.7, dx=P.x-g.x, dz=P.z-g.z, dl=Math.hypot(dx,dz)||1, t=.06; cene.visible=true; geceAga.yuz.visible=false; agaGoz.visible=true; agaGoz.position.z=.25; cene.scale.set(.96,1+.08*Math.sin(state.time*30),1);
-    camera.position.set(g.x+dx/dl*2.7+(Math.random()-.5)*t,y-.7+(Math.random()-.5)*t,g.z+dz/dl*2.7); camera.lookAt(g.x,y+.2,g.z); camera.rotateZ(Math.sin(state.time*3)*.06);
+    const y=g.y+2.7, dx=P.x-g.x, dz=P.z-g.z, dl=Math.hypot(dx,dz)||1, t=.06; cene.visible=!YK.hazir; geceAga.yuz.visible=false; agaGoz.visible=true; agaGoz.position.z=.25; cene.scale.set(.96,1+.08*Math.sin(state.time*30),1);
+    camera.position.set(g.x+dx/dl*2.7+(Math.random()-.5)*t,y-.7+(Math.random()-.5)*t,g.z+dz/dl*2.7); camera.lookAt(g.x,y+.2,g.z); if(YK.hazir){ golem.isk.b.Head.getWorldPosition(_fa); camera.position.set(_fa.x+dx/dl*1.15+(Math.random()-.5)*t,_fa.y-.3+(Math.random()-.5)*t,_fa.z+dz/dl*1.15); camera.lookAt(_fa.x,_fa.y-.08,_fa.z); } camera.rotateZ(Math.sin(state.time*3)*.06);
     spot.intensity=20; spot.color.setHex(0xff9a86); spot.position.copy(camera.position); spot.position.y-=1.6; spot.target.position.set(g.x,y+.4,g.z); spot.target.updateMatrixWorld(); }
   else if(kavVardi&&!(state.yakala>0)){ kavVardi=false; yuzBitti(); spot.color.setHex(0xffe6c4); }
   // Yakalanınca: kara dumanla kafese sürüklenme

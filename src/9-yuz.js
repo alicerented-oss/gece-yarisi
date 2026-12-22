@@ -1,0 +1,38 @@
+// ---------- Yakın plan korku: oyundaki Karabasan ve uyurgezerin kendisi, kameranın dibinde ayrı bir sahnede canlanır; sokak arkasında kararır ----------
+const YK={hazir:false,on:false,sc:new THREE.Scene(),cam:new THREE.PerspectiveCamera(50,1,.02,30),kim:{}}, YK_PM=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthTest:false,depthWrite:false}), YK_P=new THREE.Mesh(new THREE.PlaneGeometry(200,200),YK_PM);
+{ YK_P.position.z=-20; YK_P.renderOrder=-5; YK.sc.add(YK.cam,YK_P); const I=(c,x,y,z)=>{ const l=new THREE.DirectionalLight(c,0); l.position.set(x,y,z); YK.sc.add(l,l.target); return l; }; YK.on_=I(0xffdcb4,-.35,-.75,1); YK.sol=I(0x7d9cd8,-1,.55,-.75); YK.sag=I(0x9a3a26,1,.1,-.6); YK.ort=new THREE.HemisphereLight(0x8494b0,0x100a08,0); YK.sc.add(YK.ort); }
+const DIS_M=new THREE.MeshStandardMaterial({color:0x9a8a68,roughness:.28,vertexColors:true,defines:{STANDARD:"",CANLI:""}});
+function disTak(I,kara){                                          // düzensiz, uzamış dişler: üst sıra kafaya, alt sıra çeneye bağlı
+  const [,ay,az]=I.T.agiz; for(const alt of [0,1]){ const l=[], N=kara?12:10, W=kara?.021:.023; for(let i=0;i<N;i++){ const u=(i+.5)/N*2-1, a=u*1.25, h=(kara?.0165:.0095)*(.65+.7*((i*37+alt*11)%7)/7)*(Math.abs(u)>.45&&Math.abs(u)<.7?1.35:1), g=new THREE.CylinderGeometry(kara?.0003:.0011,.00235,h,6,3); g.scale(1,1,.62); const P=g.attributes.position, C=new Float32Array(P.count*3); for(let k=0;k<P.count;k++){ const y=P.getY(k)/h+.5, q=.25+.75*THREE.MathUtils.smoothstep(y,.02,.55); C[k*3]=q; C[k*3+1]=q*(.72+.28*y); C[k*3+2]=q*(.6+.4*y); } g.setAttribute("color",new THREE.BufferAttribute(C,3)); g.translate(0,h/2,0); g.rotateZ(((i*53+alt*17)%9-4)*.05); if(!alt) g.rotateX(Math.PI); g.rotateY(a); g.translate(Math.sin(a)*W,alt?-.006:.004,Math.cos(a)*.024-.024); l.push(g); }
+    const ad=alt?"MJaw":"Head", m=new THREE.Mesh(mergeGeometries(l),DIS_M), t=I.T.ters[I.T.kem.findIndex(k=>k[0]===ad)], o=new THREE.Group(); m.position.set(0,ay,az-.009); o.matrixAutoUpdate=false; o.matrix.copy(t); o.add(m); I.b[ad].add(o); }
+}
+const _yz=new THREE.Vector3(), _y=[0,1,2,3,4].map(()=>new THREE.Vector3());
+function elUzat(I,y,hx,hy,hz,k){                                  // iki kemikli kol çözümü: el hedefe, dirsek dışa ve aşağı
+  const u=I.b[y+"UpperArm"], f=I.b[y+"Forearm"], h=I.b[y+"Hand"], [A,B,C,H,P]=_y, s=y==="L"?1:-1; I.kok.updateWorldMatrix(true,true); _im.copy(I.kok.matrixWorld).invert(); A.setFromMatrixPosition(u.matrixWorld).applyMatrix4(_im); B.setFromMatrixPosition(f.matrixWorld).applyMatrix4(_im); C.setFromMatrixPosition(h.matrixWorld).applyMatrix4(_im); const a=A.distanceTo(B), b=B.distanceTo(C); H.set(hx,hy,hz).sub(A); const d=Math.max(Math.abs(a-b)*1.05,Math.min((a+b)*.98,H.length())); H.normalize(); const q=(a*a+d*d-b*b)/(2*a*d), w=Math.sqrt(Math.max(0,1-q*q)); P.set(s*1,-.75,-.25); P.addScaledVector(H,-P.dot(H)).normalize();
+  const dx=H.clone().multiplyScalar(q*a).addScaledVector(P,w*a), e=H.clone().multiplyScalar(d).sub(dx); yonelt(I,u,f,dx.x,dx.y,dx.z,k); yonelt(I,f,h,e.x,e.y,e.z,k); }
+function yuzHazirla(){                                           // modeller inince bir kez: iskeletler kurulur, gölgelendiriciler önceden derlenir ki ilk korkuda takılmasın
+  for(const ad of ["kara","uyur0","uyur1","uyur2","uyur3"]){ const g=new THREE.Group(), I=iskeletKur(ad,g,1); if(ad==="kara") paltoTak(I); I.dur=Object.values(I.b).map(b=>[b,b.position.clone(),b.quaternion.clone()]); const o=I.yuz=new THREE.Object3D(), T=I.T, t=T.ters[T.kem.findIndex(k=>k[0]==="Head")], bas=new THREE.Vector3().setFromMatrixPosition(t.clone().invert()); o.position.set(0,ad==="kara"?T.goz[1]-.045:bas.y+.075,ad==="kara"?T.goz[2]:bas.z+.1).applyMatrix4(t); I.b.Head.add(o); disTak(I,ad==="kara"); { const U=I.mat.userData.U; U.yakin.value=1; U.tenR.value.setHex(ad==="kara"?0xc2bab0:0xb4b8b2); } I.m.frustumCulled=false; g.traverse(m=>{ m.castShadow=m.receiveShadow=m.frustumCulled=false; }); I.g=g; YK.sc.add(g); YK.kim[ad]=I; }
+  const rt=new THREE.WebGLRenderTarget(16,16,{type:THREE.HalfFloatType}), e=renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(YK.sc,YK.cam); renderer.setRenderTarget(e); rt.dispose(); for(const k in YK.kim) YK.kim[k].g.visible=false; YK.hazir=true;
+}
+const yumus=(a,b,x)=>THREE.MathUtils.smoothstep(x,a,b), yArt=(a,b,k)=>a+(b-a)*k;
+// ad: kim. t: sahne içindeki saniye. o: {uz: yüzün kameraya uzaklığı, x,y: kayma, cene, egik, don, kol: 0 sarkık 1 kameraya uzanmış, isik, kontur, perde, tit}
+function yuzCiz(ad,t,o){
+  const I=YK.kim[ad], kara=ad==="kara", g=I.g, c=YK.cam; for(const k in YK.kim) YK.kim[k].g.visible=k===ad; YK.on=true; c.fov=camera.aspect<1?68:50; c.aspect=camera.aspect; c.updateProjectionMatrix(); ORTAK_U.zaman.value=state.time;
+  for(const [b,p,q] of I.dur){ b.position.copy(p); b.quaternion.copy(q); } g.position.set(0,0,0); g.rotation.set(0,0,0); g.updateMatrixWorld(true); const T=o.tit||0, r=()=>(Math.random()-.5)*T;
+  don_(I,"Spine1",-.12-.12*o.kol,0,0); don_(I,"Spine2",-.16,o.don*.3,0); don_(I,"Neck",-.3,o.don*.3,o.egik*.35); don_(I,"Head",(kara?.5:.42)+(o.bak||0)+r()*1.3,o.don*.4+r(),o.egik*.65+r()); const cn=o.cene; don_(I,"MJaw",-cn*.62,0,0); I.b.MJaw.scale.setScalar(1+(kara?.34:.12)*Math.min(1,cn));       // çene, bir insanınkinden fazla iner
+  for(const y of ["L","R"]){ const s=y==="L"?1:-1; yonelt(I,I.b[y+"UpperArm"],I.b[y+"Forearm"],s*.2,-1,.05,1); yonelt(I,I.b[y+"Forearm"],I.b[y+"Hand"],s*.08,-1,.22,1); }       // kollar önce sarkar
+  g.updateMatrixWorld(true); I.yuz.getWorldPosition(_yz); if(o.kol>.01) for(const y of ["L","R"]){ const s=y==="L"?1:-1, k=o.kol, w=Math.sin(t*13+s)*.03*k; elUzat(I,y,_yz.x+s*(kara?.225:.17)+w,_yz.y-(kara?.17:.13)+w+(s>0?.035:0),_yz.z+(s>0?.0:.05)-.06*(1-k),k); yonelt(I,I.b[y+"Hand"],I.b[y+"Finger2"],-s*.22,.9,.38,k); for(let f=0;f<5;f++) for(const [e,a] of [["",.05],["1",.42],["2",.5]]){ const b=I.b[y+"Finger"+f+e]; if(b) don_(I,y+"Finger"+f+e,-(a*(f?1:.4)+.12*Math.sin(t*17+f*1.7)*k),0,e?0:s*(f-2)*.09*k); } }
+  g.updateMatrixWorld(true); I.yuz.getWorldPosition(_ia); g.position.set(o.x+r()*.12-_ia.x,o.y+r()*.12-_ia.y,-o.uz-_ia.z); g.updateMatrixWorld(true); I.m.skeleton.update();
+  YK.on_.intensity=30*o.isik; YK.ort.intensity=5*o.isik; YK.sol.intensity=20*o.kontur; YK.sag.intensity=11*o.kontur; YK_PM.opacity=o.perde;
+}
+function yuzKapat(){ YK.on=false; }
+// Ani korku. u<0: fener söner, karanlıkta duran bir karaltı. u>=0: üstüne atılır
+function yuzKork(tam,u,son){
+  if(!tam){ const h=1-Math.exp(-u*17), c=yumus(.03,.3,u); return yuzCiz(state.korkKim||"uyur0",u,{uz:yArt(1.5,.35,h)-.05*yumus(.3,.85,u),x:.02*Math.sin(u*31),y:-.02,cene:.12+.88*c,egik:.42*h+.05*Math.sin(u*43),don:.12,kol:h,isik:(1-son)*(.55+.45*h),kontur:.75*(1-son),perde:yArt(.72,.9,h)+.1*son,tit:.05}); }
+  if(u<0){ const k=(u+KORK_ON)/KORK_ON; return yuzCiz("kara",u,{uz:2.9,x:.1,y:.1,cene:.05,egik:.3,don:0,kol:0,isik:.0,kontur:.5+.5*k,perde:.8,tit:0}); }
+  const h=1-Math.exp(-u*19), c=yumus(.02,.26,u); yuzCiz("kara",u,{uz:yArt(2.9,.36,h)-.08*yumus(.35,.95,u),x:.018*Math.sin(u*37),y:-.015,cene:.2+.8*c,egik:-.2*h+.07*Math.sin(u*51),don:.06*Math.sin(u*23),kol:h,isik:(1-son)*h*(Math.random()<.12?.4:1.35),kontur:1-son,perde:yArt(.8,.93,h)+.07*son,tit:.055});
+}
+// Yakalanma: seni kaldırır, bir an yüzüne bakar, sonra çenesi açılır ve üstüne kapanır
+function yuzYakala(u){
+  const y=1-Math.exp(-u*9), a=yumus(.72,1.1,u), s=yumus(1.08,1.42,u); yuzCiz("kara",u,{uz:yArt(yArt(1.3,.52,y)-.05*yumus(.2,.8,u),.13,s*s),x:.01*Math.sin(u*9),y:-.03*(1-s)+.05*s,cene:.1+.06*Math.sin(u*21)*(1-a)+1.05*a,egik:.34*yumus(.1,.6,u)*(1-a)+.04*Math.sin(u*47)*a,don:.1*(1-a),kol:yArt(.55,1,y),isik:yArt(.45,1,y),kontur:1,perde:.86+.14*s,tit:.012+.05*a});
+}

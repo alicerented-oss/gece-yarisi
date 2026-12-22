@@ -22,9 +22,9 @@ function botlar(dt){
     o.ist=!hd||hd===S.tunel?null:hd===kaf?[3,S.kafes.indexOf(kaf)]:hd===jn?[2,S.jen.indexOf(jn)]:[1,hd.k];
     let tx, tz; if(hd){ tx=hd.x; tz=hd.z; } else { const e=d||1, s=ARENA-8; tx=Math.max(-s,Math.min(s,o.x+(o.x-a.x)/e*30)); tz=Math.max(-s,Math.min(s,o.z+(o.z-a.z)/e*30)); }      // kaç: Karabasan'ın tersine
     const anah=hd?(hd===S.tunel?"t":o.ist.join()):"k"; b.navT-=dt; if(anah!==b.hd||(!hd&&b.navT<=0)){ b.hd=anah; b.navT=1.2; navTo(tx,tz,b.nav); }
-    o.kos=(b.kacT>0||!!S.tunel)&&b.st>8&&!(o.yav>0); b.st=Math.max(0,Math.min(100,b.st+(o.kos?-28:14)*dt)); o.fener=d>22||!!S.tunel;
+    o.kos=(b.kacT>0||!!S.tunel)&&b.st>8&&!(o.yav>0)&&o.akil>0; b.st=Math.max(0,Math.min(100,b.st+(o.kos?-28:14)*HK*dt)); o.fener=d>22||!!S.tunel;
     if(hd&&uz(o,hd)<1.3&&hd!==S.tunel) continue;
-    const v=(o.kok>0?0:(o.kos?15:8.5)*(o.yara?.82:1)*(o.yav>0?.5:1))*dt, q=navStep(o,b.nav,.7)||[tx,tz], dx=q[0]-o.x, dz=q[1]-o.z, e=Math.hypot(dx,dz)||1;
+    const v=(o.kok>0?0:(o.kos?KOS:YURU)*(o.yara?.82:1)*(o.yav>0?.5:1))*dt, q=navStep(o,b.nav,.7)||[tx,tz], dx=q[0]-o.x, dz=q[1]-o.z, e=Math.hypot(dx,dz)||1;
     o.x+=dx/e*Math.min(e,v); o.z+=dz/e*Math.min(e,v); o.r=Math.atan2(-dx,-dz);
   }
 }

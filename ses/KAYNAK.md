@@ -1,11 +1,11 @@
 # Ses kaynakları
 
-Hepsi **CC0** (kamu malı) ya da kamu malı kayıtlar. İzin ya da isim gerektirmez; yine de emeği geçenler:
+`giris.m4a`, `oda.m4a`, `mola.m4a` ve `delilik.m4a` bu oyun için kodla üretildi (dış kayıt yok). Kalanların hepsi **CC0** ya da kamu malı kayıtlar. İzin ya da isim gerektirmez; yine de emeği geçenler:
 
 ## Müzik (OpenGameArt, CC0)
 | Dosya | Parça | Yapan | Kaynak |
 |---|---|---|---|
-| `menu.m4a` | Ambient Horror Track 01 | Cleyton Kauffman | https://opengameart.org/content/ambient-horror-track-01 |
+| `sanri.m4a` | A Detuned Memory (tizleri kısıldı) | Tarush Singhal | https://opengameart.org/content/a-detuned-memory |
 | `kesif.m4a` | Horror Atmosphere (Post Apocalyptic Wastelands) | SubspaceAudio (Juhani Junkala) | https://opengameart.org/content/horror-atmosphere |
 | `kesif2.m4a` | Horror Loop | TinyWorlds | https://opengameart.org/content/horror-loop |
 | `yakin.m4a` | Insistent: background loop | yd | https://opengameart.org/content/insistent-background-loop |
